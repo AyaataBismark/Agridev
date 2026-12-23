@@ -137,6 +137,7 @@ interface AgriDevContextValue {
     marketLocation: string;
     originRegion: string;
     farmerName: string;
+    imageUrl?: string;
     weightKg: number;
     crateCount: number;
     basePriceGhs: number;
