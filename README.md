@@ -1,55 +1,57 @@
-# Agridev — Static Demo
+# AGRIDEV — Agricultural Supply-Chain & Waste Interception Platform
 
-This is a static, frontend-only demo of Agridev, a platform connecting local farmers with buyers. It contains HTML, CSS and JavaScript only — no backend.
+Built for **The Earth Prize 2027** following the complete specification and Command-Center UI blueprint in `AGRIDEV.pdf`.
 
-Files:
-- `index.html` — main page
-- `css/styles.css` — styles
-- `js/main.js` — client-side logic and sample data
-- `assets/` — images (sample SVGs)
+## Features Built
 
-How to open:
-1. Open `c:\Users\princ\Desktop\Agridev\index.html` in a browser (double-click or drag into browser).
+1. **Command-Center UI (`#0F1E36` Deep Navy Sidebar + High-Contrast Blue/White Canvas)**
+   - Fixed left sidebar with twin-leaf logo, **AGRIDEV** wordmark, active `#1D56D8` pill, 7 module views, and emerald-bordered motto card.
+   - Top header bar with clickable **System Online / Offline Queue Active** toggle (`localStorage` action queue + auto-flush sync), unread notification bell popover, and **Role Switcher** (`Trader`, `Farmer`, `Buyer`, `Driver`, `Admin`).
+   - Top 4 live KPI cards (**Active Listings**, **Waste Diverted**, **Rescue Tier**, **GHG Prevented**).
 
-Notes & next steps:
-- This is a demo only; inquiries and contact messages are simulated with alerts.
-- To make it production-ready: add image assets, host on static hosting (GitHub Pages, Netlify), and integrate a backend or API for listings and messaging.
-- Consider adding pagination, sorting, user accounts, and localization.
+2. **Perishability Countdown & Dynamic "Rescue-Price" Exchange (`Listings`)**
+   - Tracks `elapsedHours` vs `shelfLifeTotalHours` with a simulated **Advance Clock (+4h)** control.
+   - Batches crossing **70% elapsed shelf life** automatically drop **-30%** into Rescue Tier.
+   - **Export-Reject Local Rescue Split** toggle for Grade-A export batches.
+   - Built-in **Web Speech API** (`window.speechSynthesis`) voice readout for low-literacy & hands-free traders.
 
-Updates in this branch:
-- Added several sample SVG images in `assets/` (mango, carrot, maize, tomato) and updated product entries to use them.
-- Integrated Lunr.js for client-side full-text search. If Lunr fails to initialize, the site falls back to a simple substring search.
-- Added a GitHub Actions workflow at `.github/workflows/deploy.yml` to publish the site to GitHub Pages on push to `main` or `master` using `peaceiris/actions-gh-pages`.
+3. **Multi-Modal Global Doorstep Tracker (`Dashboard` & `Shipments`)**
+   - Offline `d3-geo` + `world-atlas` + `topojson-client` interactive vector map supporting zoom (`+`/`-`), recenter, and drag panning — **zero external map tiles or paid APIs**.
+   - Routes:
+     - **Road (`#AG-482`)**: Tamale → Kintampo → Techiman → Kumasi → Nkawkaw → Accra → East Legon (`GM-045-8921`)
+     - **Sea (`#AG-719`)**: Tema Port → Atlantic Reefer Lane → Rotterdam (`NL-3011-AA`)
+     - **Air (`#AG-885`)**: Kotoka International Airport (ACC) → London Heathrow (`SW1A-2AA`)
+   - Floating turn-by-turn telemetry card, `Advance (+2h)`, `Live Auto-Drive`, **Mid-Route Rescue Divert**, shelf-life vs ETA guardrail banner, and 5-step horizontal progress stepper.
+   - **Doorstep Pin & Escrow Checkout** comparing Road/Sea/Air carbon intensity (`kg CO2e/t·km`), ETA, and cost.
+   - **Driver USSD Waypoint Check-In Simulator** (`*713*shipment_id*waypoint_code#`, e.g. `*713*AG-482*NKW#`).
 
-Publish to GitHub Pages (quick):
-1. Create a repository on GitHub and push this project.
-2. Ensure the default branch is `main` (or push to `master`) and the workflow will run on push.
-3. The workflow uses the `GITHUB_TOKEN` to deploy; after the run succeeds your site will be published to `https://<your-username>.github.io/<repo-name>/`.
+4. **Environmental Impact & Methane Offset Ledger (`Impact Ledger`)**
+   - Crop-specific FAO factors calculating Food Diverted (`kg`), Methane/GHG Prevented (`kg CO2e`), Embodied Water Saved (`L`), and Trader Revenue Protected (`GHS`).
+   - Real scannable **QR Code** (`qrcode.react`) **Verifiable Climate Receipt** with `.txt` download.
+   - One-click **Export CSV** and **Export JSON** for your Earth Prize Day 5 Blueprint Evidence Pack.
 
-Notes:
-- This workflow publishes the repository root — if you prefer a `docs/` folder, set `publish_dir` accordingly.
-- The site references Lunr from a CDN (`https://cdn.jsdelivr.net/npm/lunr/lunr.min.js`). For fully offline usage you can download the script into `js/` and reference it locally.
+5. **Circular "Grade-C" Diversion & Credit Loop (`Circular Credits`)**
+   - One-tap **Divert to BSF / Compost** awarding `+50 pts` per verified drop.
+   - Credit wallet redemption for ventilated plastic crates, solar cooling passes, and compost fertilizer.
+   - **North–South Return Backhaul Pooling** (`Accra -> Tamale`) for empty ventilated crates.
 
-Add real photographic images
---------------------------------
-The demo ships with simple SVG illustrations by default. To use real photos of crops:
+6. **Cooperative Harvest Pooling (`Cooperative Pools`)**
+   - Virtual truckload manifests (`14/20 crates`) and **2 km / 15-min Neighborhood Milk-Run** bundles.
 
-1. Create `assets/photos/` (already present).
-2. Add photos named by slug: `mango.jpg` (or `mango.webp`), `carrot.jpg`, `maize.jpg`, `tomato.jpg`. WebP is preferred for smaller size.
-3. Start a local server (recommended) so the site can check file existence, e.g.:
+7. **Regional Market Glut Heatmap (`Market Heatmap`)**
+   - Interactive Ghana glut map across Madina, Agbogbloshie, Makola, Kaneshie, Kumasi Central, Techiman, Tamale, Cape Coast, and Tema with voice readout and redistribution recommendations.
 
-```powershell
-cd 'c:\Users\princ\Desktop\Agridev'
-python -m http.server 8000
-# then open http://localhost:8000
+## Quick Start
+
+```bash
+npm install
+npm run dev
 ```
 
-4. The site will automatically use the photographic image if present; otherwise it falls back to the SVG.
+Open `http://localhost:3000`. The app works **100% locally with zero paid APIs** using seeded data + `localStorage` persistence.
 
-Helper script:
-- There's a helper script at `scripts/prepare-images.ps1`. Run it with the `-Source` folder where you downloaded photos. It will copy matching files (mango*, carrot*, maize*, tomato*) into `assets/photos/`. Use `-CreateWebP` if you have ImageMagick installed to also create compressed `.webp` versions.
+## Optional Supabase PostgreSQL Setup
 
-Where to get photos:
-- Use public-domain or permissively-licensed photos from sites like Unsplash, Pexels, or Wikimedia Commons. Always verify the license before use.
-
-If you want, I can: add more real photographic images, convert this to a GitHub Pages-ready repo with a custom domain, or update deployment to use the new Pages deployments API steps instead of `peaceiris/actions-gh-pages`.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor.
+3. Copy `.env.local.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
