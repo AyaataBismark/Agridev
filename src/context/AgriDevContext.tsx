@@ -864,6 +864,7 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       marketLocation: string;
       originRegion: string;
       farmerName: string;
+      imageUrl?: string;
       weightKg: number;
       crateCount: number;
       basePriceGhs: number;

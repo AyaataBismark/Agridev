@@ -61,7 +61,7 @@ export function ShipmentsView() {
   const [otpInput, setOtpInput] = useState(activeShipment?.doorstepOtp ?? "4829");
   const [otpMsg, setOtpMsg] = useState<{ ok: boolean; message: string } | null>(null);
 
-  // Doorstep Pin & Escrow Checkout state
+  // Doorstep delivery request state
   const [cargoTitle, setCargoTitle] = useState("Ventilated Tomato Crates (Grade-A/B)");
   const [cargoWeightKg, setCargoWeightKg] = useState(250);
   const [postalCode, setPostalCode] = useState("GM-045-8921");
@@ -97,7 +97,7 @@ export function ShipmentsView() {
     setUssdReply(res);
   };
 
-  const handleCheckout = (e: React.FormEvent) => {
+  const handleDeliveryRequest = (e: React.FormEvent) => {
     e.preventDefault();
     createShipment({
       mode: checkoutMode,
@@ -394,7 +394,7 @@ export function ShipmentsView() {
         </div>
       </div>
 
-      {/* Waypoint Timeline + USSD Check-In + End-to-End Door-to-Door Checkout (#6) */}
+        {/* Waypoint Timeline + USSD Check-In + End-to-End Door-to-Door Delivery Request (#6) */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -482,7 +482,7 @@ export function ShipmentsView() {
 
         {/* End-to-End Door-to-Door CO2e & Cost Comparison (#6) */}
         <form
-          onSubmit={handleCheckout}
+            onSubmit={handleDeliveryRequest}
           className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs xl:col-span-7"
         >
           <div className="flex items-center gap-2">
@@ -600,7 +600,7 @@ export function ShipmentsView() {
                 Selected: {quote.destinationLabel} via {checkoutMode}
               </p>
               <p className="text-slate-500">
-                4-digit Delivery OTP auto-generated &bull; Mobile Money Escrow protected
+                  4-digit Delivery OTP auto-generated &bull; Delivery details shared with the assigned driver
               </p>
             </div>
             <button
@@ -608,7 +608,7 @@ export function ShipmentsView() {
               className="inline-flex items-center gap-2 rounded-lg bg-[#1D56D8] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700"
             >
               <PackagePlus className="h-4 w-4" />
-              Confirm Escrow & Track
+                Request Delivery & Track
             </button>
           </div>
         </form>
