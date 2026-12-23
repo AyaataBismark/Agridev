@@ -39,6 +39,7 @@ export function FarmerWorkspace() {
   const [crateCount, setCrateCount] = useState(5);
   const [weightKg, setWeightKg] = useState(100);
   const [ghanaPostGps, setGhanaPostGps] = useState("NT-015-9902");
+  const [imageUrl, setImageUrl] = useState<string | undefined>();
 
   const activeLots = state.listings.filter(
     (l) => l.status !== "rescued" && l.status !== "diverted"
@@ -64,6 +65,7 @@ export function FarmerWorkspace() {
       basePriceGhs: Math.round(weightKg * factor.defaultPricePerKgGhs),
       shelfLifeTotalHours: factor.defaultShelfLifeHours,
       ghanaPostGps: ghanaPostGps.toUpperCase() || "NT-015-9902",
+      imageUrl,
     });
   };
 
@@ -73,6 +75,14 @@ export function FarmerWorkspace() {
         `Your Circular Credits balance is ${kpis.creditBalance} points. ` +
         `Next pickup truck arrives in 5 hours and 24 minutes. Pool is ${poolPct} percent full.`
     );
+  };
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setImageUrl(typeof reader.result === "string" ? reader.result : undefined);
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -238,6 +248,19 @@ export function FarmerWorkspace() {
                   onChange={(e) => setGhanaPostGps(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono text-xs"
                 />
+              </label>
+
+              <label className="col-span-2 text-xs font-semibold text-slate-700">
+                Product photo (optional)
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs"
+                />
+                <span className="mt-1 block text-[10px] font-normal text-slate-500">
+                  Add a real photo so buyers can recognize your harvest.
+                </span>
               </label>
             </div>
 

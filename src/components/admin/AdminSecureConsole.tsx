@@ -42,7 +42,7 @@ const EARTH_PRIZE_BUDGET = [
   { item: "Solar Micro-Cooling & 200 Ventilated Crates", amount: 3200, color: "bg-emerald-500" },
   { item: "SMS / USSD Gateway (*713#) & Offline Sync", amount: 2400, color: "bg-[#1D56D8]" },
   { item: "Last-Mile Doorstep & Milk-Run Incentives", amount: 2000, color: "bg-amber-500" },
-  { item: "Cloud Hosting, Mapping & Paystack Escrow", amount: 1400, color: "bg-[#7C3AED]" },
+  { item: "Cloud Hosting & Mapping", amount: 1400, color: "bg-[#7C3AED]" },
   { item: "Farmer & Market Queen Training Workshops", amount: 1000, color: "bg-[#0F1E36]" },
 ];
 
