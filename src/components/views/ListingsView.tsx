@@ -10,8 +10,8 @@ import {
   Split,
   X,
   Zap,
-  Thermometer,
 } from "lucide-react";
+import { ShelfLifeMeter } from "@/components/ShelfLifeMeter";
 import { useAgriDev } from "@/context/AgriDevContext";
 import {
   CROP_FAO_FACTORS,
@@ -19,7 +19,7 @@ import {
   formatHoursLabel,
   speakText,
 } from "@/lib/fao";
-import { computeArrheniusDecay, matchFlashBids } from "@/lib/advancedEngine";
+import { matchFlashBids } from "@/lib/advancedEngine";
 import { CropMiniBadge } from "@/components/Artwork";
 import type { CropKey, ProduceGrade } from "@/types/agridev";
 
@@ -295,14 +295,6 @@ export function ListingsView() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((item) => {
           const snap = computePerishability(item, state.clockOffsetHours);
-          const decay = computeArrheniusDecay({
-            baseShelfLifeHours: item.shelfLifeTotalHours,
-            elapsedHours: snap.elapsedHours,
-            transitDurationHours: 2.5,
-            avgTempC: item.avgTempC ?? 24,
-            delayHours: 0,
-            excursionCount: item.excursionCount ?? 0,
-          });
           const flashOffer = matchFlashBids(
             item.cropKey,
             item.weightKg,
@@ -389,35 +381,16 @@ export function ListingsView() {
                 </span>
               </div>
 
-              {/* Shelf Life Progress Bar (Arrhenius thermal decay) */}
+              {/* Interactive Shelf Life Meter (Arrhenius thermal decay) */}
               <div className="mt-3">
-                <div className="flex items-center justify-between text-[11px] font-semibold">
-                  <span
-                    className={`inline-flex items-center gap-1 ${
-                      decay.riskBand === "CRITICAL" || decay.riskBand === "RESCUE"
-                        ? "text-amber-700"
-                        : "text-emerald-700"
-                    }`}
-                  >
-                    <Thermometer className="h-3 w-3" />
-                    Arrhenius {decay.thermalMultiplier}x ({decay.riskBand})
-                  </span>
-                  <span className="text-slate-600">
-                    {formatHoursLabel(decay.remainingHours)} left
-                  </span>
-                </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      decay.elapsedPct >= 85
-                        ? "bg-rose-500"
-                        : decay.elapsedPct >= 70
-                          ? "bg-amber-500"
-                          : "bg-emerald-500"
-                    }`}
-                    style={{ width: `${Math.min(100, decay.elapsedPct)}%` }}
-                  />
-                </div>
+                <ShelfLifeMeter
+                  cropName={item.cropName}
+                  baseShelfLifeHours={item.shelfLifeTotalHours}
+                  elapsedHours={snap.elapsedHours}
+                  avgTempC={item.avgTempC}
+                  excursionCount={item.excursionCount}
+                  compact
+                />
               </div>
 
               {/* Pre-Spoilage Flash-Bid Match (#2) */}

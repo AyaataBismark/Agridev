@@ -20,8 +20,8 @@ import {
   CheckCircle2,
   Zap,
   BookOpen,
-  Thermometer,
 } from "lucide-react";
+import { ShelfLifeMeter } from "@/components/ShelfLifeMeter";
 import { useAgriDev } from "@/context/AgriDevContext";
 import {
   computePerishability,
@@ -152,23 +152,16 @@ export function RescuePriceAlertCard() {
           </div>
         </div>
 
-        {/* Shelf-life Countdown Bar (Arrhenius thermal decay) */}
+        {/* Interactive Shelf-life Meter (Arrhenius thermal decay) */}
         <div className="mt-3">
-          <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="inline-flex items-center gap-1 text-amber-700">
-              <Thermometer className="h-3 w-3" />
-              Arrhenius {decay.thermalMultiplier}x ({decay.riskBand})
-            </span>
-            <span className="text-slate-600">
-              {formatHoursLabel(decay.remainingHours)} left
-            </span>
-          </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all"
-              style={{ width: `${Math.min(100, decay.elapsedPct)}%` }}
-            />
-          </div>
+          <ShelfLifeMeter
+            cropName={primaryRescueListing.cropName}
+            baseShelfLifeHours={primaryRescueListing.shelfLifeTotalHours}
+            elapsedHours={snap.elapsedHours}
+            avgTempC={primaryRescueListing.avgTempC}
+            excursionCount={primaryRescueListing.excursionCount}
+            compact
+          />
         </div>
 
         {/* Pre-Spoilage Flash-Bid Match (#2) */}
