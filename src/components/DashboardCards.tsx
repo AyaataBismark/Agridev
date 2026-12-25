@@ -16,7 +16,6 @@ import {
   Ship,
   Plane,
   Leaf,
-  Clock,
   ArrowRight,
   CheckCircle2,
   Zap,

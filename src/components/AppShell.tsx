@@ -216,8 +216,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      {/* Bottom Motto Card */}
-      <div className="p-4">
+      {/* Bottom Motto Card + Mobile Sign Out */}
+      <div className="space-y-2.5 p-4">
+        {state.currentUser && (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              logoutAccount();
+            }}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/15"
+          >
+            <LogOut className="h-4 w-4 text-slate-300" />
+            <span>Log Out</span>
+          </button>
+        )}
         <div className="rounded-xl border border-[#10B981]/80 bg-[#0A1628] p-3.5">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#10B981]/15 text-[#34D399]">
@@ -332,11 +345,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={logoutAccount}
-                title={`Signed in as ${state.currentUser.fullName} — click to sign out`}
-                className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+                title={`Signed in as ${state.currentUser.fullName} — click to log out`}
+                aria-label="Log out"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
               >
-                <LogOut className="h-3.5 w-3.5 text-slate-500" />
-                <span>Sign Out</span>
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span>Logout</span>
               </button>
             ) : (
               <div className="flex items-center gap-1.5">
@@ -377,7 +391,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 z-40 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                <div className="absolute right-0 mt-2 z-40 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">
                     <span className="text-xs font-bold text-slate-900">
                       Live Alerts ({state.notifications.length})
@@ -438,14 +452,69 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 lg:p-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:p-5 lg:p-6 lg:pb-6">
           {children}
         </main>
       </div>
 
+      {/* Mobile Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+      >
+        <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
+          {meta.nav.slice(0, 4).map(({ id, label, icon: Icon }) => {
+            const isActive = activeSection === id;
+            const shortLabel = label.split(" ")[0];
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleNav(id)}
+                className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold transition-colors ${
+                  isActive
+                    ? "text-[#059669]"
+                    : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <span
+                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                    isActive ? "bg-emerald-100 text-[#059669]" : ""
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="max-w-full truncate">{shortLabel}</span>
+                {id === "listings" && kpis.rescueTierCount > 0 && (
+                  <span className="absolute right-2 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white">
+                    {kpis.rescueTierCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          {meta.nav.length > 4 && (
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen(false);
+                setMobileMenuOpen(true);
+              }}
+              className="flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold text-slate-500 hover:text-slate-800"
+              aria-label="More sections"
+            >
+              <span className="flex h-7 w-11 items-center justify-center rounded-full">
+                <Menu className="h-[18px] w-[18px]" />
+              </span>
+              <span>More</span>
+            </button>
+          )}
+        </div>
+      </nav>
+
       {/* Live Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-sm">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 sm:left-auto sm:right-5 sm:max-w-sm lg:bottom-5">
           <div
             className={`flex items-start gap-3 rounded-2xl border bg-white p-4 shadow-xl ${
               toast.tone === "emerald"
