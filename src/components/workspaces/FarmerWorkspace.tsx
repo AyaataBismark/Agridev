@@ -14,10 +14,10 @@ import {
 import { useAgriDev } from "@/context/AgriDevContext";
 import { LiveShipmentMap } from "@/components/LiveShipmentMap";
 import { CircularSproutArtwork, CropMiniBadge, WoodenCrateArtwork } from "@/components/Artwork";
+import { ShelfLifeMeter } from "@/components/ShelfLifeMeter";
 import {
   CROP_FAO_FACTORS,
   computePerishability,
-  formatHoursLabel,
   speakText,
 } from "@/lib/fao";
 import type { CropKey, ProduceGrade } from "@/types/agridev";
@@ -405,24 +405,21 @@ export function FarmerWorkspace() {
                       </div>
                     </div>
 
-                    {/* Mobile Bottom Row / Desktop Progress Row */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <div className="h-2 min-w-[64px] flex-1 overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            className={`h-full rounded-full transition-all ${
-                              snap.isRescueTier ? "bg-amber-500" : "bg-emerald-500"
-                            }`}
-                            style={{ width: `${Math.min(100, snap.elapsedPct)}%` }}
-                          />
-                        </div>
-                        <span className="shrink-0 whitespace-nowrap text-[11px] font-bold text-slate-700">
-                          {formatHoursLabel(snap.remainingHours)} left
-                        </span>
+                    {/* Interactive Shelf-Life Meter */}
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <ShelfLifeMeter
+                          cropName={item.cropName}
+                          baseShelfLifeHours={item.shelfLifeTotalHours}
+                          elapsedHours={snap.elapsedHours}
+                          avgTempC={item.avgTempC}
+                          excursionCount={item.excursionCount}
+                          compact
+                        />
                       </div>
 
                       {/* Mobile Action Button */}
-                      <div className="shrink-0 md:hidden">{actionNode}</div>
+                      <div className="shrink-0 self-end md:hidden">{actionNode}</div>
                     </div>
                   </div>
 
