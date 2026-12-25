@@ -15,6 +15,7 @@ import { MarketHeatmapView } from "@/components/views/MarketHeatmapView";
 import { MethodologyDrawer } from "@/components/MethodologyDrawer";
 import { OfflineQueueDrawer } from "@/components/OfflineQueueDrawer";
 import { AuthModal } from "@/components/AuthModal";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { isSectionAllowedForRole } from "@/lib/ownership";
 
 function ActiveWorkspace() {
@@ -87,6 +88,7 @@ export function AgriDevApp() {
   return (
     <AgriDevProvider>
       <AuthGatedShell />
+      <PwaInstallBanner />
     </AgriDevProvider>
   );
 }

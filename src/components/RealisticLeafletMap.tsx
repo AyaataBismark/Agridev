@@ -240,13 +240,14 @@ export function RealisticLeafletMap({
     mapRef.current = map;
     tileRef.current = tile;
     layerGroupsRef.current = { routes, heat, actors: actorsLayer };
+    const actorMarkers = actorMarkersRef.current;
 
     return () => {
       map.remove();
       mapRef.current = null;
       tileRef.current = null;
       layerGroupsRef.current = null;
-      actorMarkersRef.current.clear();
+      actorMarkers.clear();
     };
   }, []);
 

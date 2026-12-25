@@ -189,7 +189,7 @@ function applyFilters(){
         const res = lunrIndex.search(q + '*');
         const ids = res.map(r => Number(r.ref));
         out = products.filter(p => ids.includes(p.id));
-      }catch(e){
+      }catch{
         // If lunr search syntax throws, fallback to substring search
         const lq = q.toLowerCase();
         out = products.filter(p => (`${p.title} ${p.desc} ${p.farmer} ${p.location}`).toLowerCase().includes(lq));

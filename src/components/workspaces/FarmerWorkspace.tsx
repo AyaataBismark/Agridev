@@ -6,7 +6,6 @@ import {
   Volume2,
   Plus,
   Recycle,
-  Wallet,
   Star,
   Truck,
   Clock,

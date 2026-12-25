@@ -16,12 +16,29 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#059669",
 };
 
 export const metadata: Metadata = {
   title: "AGRIDEV — Post-Harvest Waste Interception & Multi-Modal Logistics",
   description:
     "Full-stack agricultural supply-chain command center, dynamic Rescue-Tier pricing, Road/Sea/Air doorstep tracking, circular BSF/compost credits, and verifiable climate ledger for The Earth Prize 2027.",
+  applicationName: "AGRIDEV",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "AGRIDEV",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({
