@@ -112,8 +112,8 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
     <div
       className={
         asGate
-          ? "flex min-h-screen items-center justify-center bg-gradient-to-br from-[#0F1E36] via-[#132A4F] to-[#1D56D8] p-4"
-          : "fixed inset-0 z-50 flex items-center justify-center p-4"
+          ? "flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-[#0F1E36] via-[#132A4F] to-[#1D56D8] p-3 sm:p-4"
+          : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       }
     >
       {!asGate && (
@@ -189,7 +189,7 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
           </button>
         </div>
 
-        <div className="max-h-[78vh] overflow-y-auto p-5">
+        <div className="max-h-[calc(100dvh-7.5rem)] overflow-y-auto p-4 sm:p-5">
           {isRegister ? (
             <form onSubmit={handleRegister} className="space-y-3.5">
               <div>

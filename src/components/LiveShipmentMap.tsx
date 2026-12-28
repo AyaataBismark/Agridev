@@ -45,11 +45,11 @@ const RealisticLeafletMap = dynamic(
 );
 
 const STAGES = [
-  "Farm Gate & Seal",
-  "Regional Hub",
-  "Transit",
-  "Customs / Hub",
-  "Doorstep Delivery",
+  { full: "Farm Gate & Seal", short: "Farm" },
+  { full: "Regional Hub", short: "Hub" },
+  { full: "Transit", short: "Transit" },
+  { full: "Customs / Hub", short: "Customs" },
+  { full: "Doorstep Delivery", short: "Doorstep" },
 ];
 
 export function LiveShipmentMap({
@@ -185,16 +185,18 @@ export function LiveShipmentMap({
 
       {/* Risk Warning Guardrail Banner */}
       {atRisk && (
-        <div className="flex items-center justify-between gap-2 border-t border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
-          <span className="inline-flex items-center gap-2 font-semibold">
-            <AlertTriangle className="h-4 w-4 text-amber-600" />
-            Shelf-Life Guardrail: Transit ETA ({shipment.etaHours}h) approaches
-            remaining cargo shelf life ({shipment.remainingShelfLifeHours}h).
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 sm:flex-row sm:items-center sm:px-4 sm:py-2">
+          <span className="inline-flex items-start gap-2 font-semibold sm:items-center">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0" />
+            <span>
+              Shelf-Life Guardrail: Transit ETA ({shipment.etaHours}h) approaches
+              remaining cargo shelf life ({shipment.remainingShelfLifeHours}h).
+            </span>
           </span>
           <button
             type="button"
             onClick={() => midRouteDivertShipment(shipment.id)}
-            className="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600"
+            className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-600 sm:px-2.5 sm:py-1"
           >
             Divert Now
           </button>
@@ -202,7 +204,7 @@ export function LiveShipmentMap({
       )}
 
       {/* 5-Step AliExpress/Bolt Horizontal Progress Stepper */}
-      <div className="border-t border-slate-100 bg-white px-4 py-3.5">
+      <div className="border-t border-slate-100 bg-white px-2.5 py-3 sm:px-4 sm:py-3.5">
         <div className="grid grid-cols-5 gap-1">
           {STAGES.map((stage, idx) => {
             const done =
@@ -211,7 +213,7 @@ export function LiveShipmentMap({
               idx === shipment.stageIndex && shipment.status !== "delivered";
             return (
               <div
-                key={stage}
+                key={stage.full}
                 className="relative flex flex-col items-center text-center"
               >
                 {idx < STAGES.length - 1 && (
@@ -237,7 +239,8 @@ export function LiveShipmentMap({
                     done || current ? "text-slate-900" : "text-slate-400"
                   }`}
                 >
-                  {stage}
+                  <span className="sm:hidden">{stage.short}</span>
+                  <span className="hidden sm:inline">{stage.full}</span>
                 </span>
               </div>
             );

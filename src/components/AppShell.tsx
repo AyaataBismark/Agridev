@@ -34,6 +34,7 @@ import type { NavSection, UserRole } from "@/types/agridev";
 interface NavItem {
   id: NavSection;
   label: string;
+  mobileLabel: string;
   icon: typeof LayoutDashboard;
 }
 
@@ -59,13 +60,13 @@ const ROLE_META: Record<
     persona: "Madina Market Exchange",
     icon: Store,
     nav: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { id: "listings", label: "Listings", icon: Tag },
-      { id: "shipments", label: "Shipments", icon: Truck },
-      { id: "impact", label: "Impact Ledger", icon: BarChart3 },
-      { id: "circular", label: "Circular Credits", icon: Recycle },
-      { id: "pools", label: "Cooperative Pools", icon: Users },
-      { id: "heatmap", label: "Market Heatmap", icon: MapPin },
+      { id: "dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
+      { id: "listings", label: "Listings", mobileLabel: "Listings", icon: Tag },
+      { id: "shipments", label: "Shipments", mobileLabel: "Track", icon: Truck },
+      { id: "impact", label: "Impact Ledger", mobileLabel: "Impact", icon: BarChart3 },
+      { id: "circular", label: "Circular Credits", mobileLabel: "Credits", icon: Recycle },
+      { id: "pools", label: "Cooperative Pools", mobileLabel: "Pools", icon: Users },
+      { id: "heatmap", label: "Market Heatmap", mobileLabel: "Heatmap", icon: MapPin },
     ],
   },
   Farmer: {
@@ -77,11 +78,11 @@ const ROLE_META: Record<
     persona: "Ama Mensah · Tamale Co-op",
     icon: Tractor,
     nav: [
-      { id: "dashboard", label: "My Farm Home", icon: Tractor },
-      { id: "listings", label: "My Harvest Lots", icon: Tag },
-      { id: "pools", label: "Pickup Pools", icon: Users },
-      { id: "circular", label: "Circular Credits", icon: Recycle },
-      { id: "impact", label: "Income & Receipts", icon: BarChart3 },
+      { id: "dashboard", label: "My Farm Home", mobileLabel: "Home", icon: Tractor },
+      { id: "listings", label: "My Harvest Lots", mobileLabel: "Harvests", icon: Tag },
+      { id: "pools", label: "Pickup Pools", mobileLabel: "Pools", icon: Users },
+      { id: "circular", label: "Circular Credits", mobileLabel: "Credits", icon: Recycle },
+      { id: "impact", label: "Income & Receipts", mobileLabel: "Income", icon: BarChart3 },
     ],
   },
   Driver: {
@@ -93,11 +94,11 @@ const ROLE_META: Record<
     persona: "Kofi Asante · #AG-482",
     icon: Navigation,
     nav: [
-      { id: "dashboard", label: "Driver Cab HUD", icon: Navigation },
-      { id: "shipments", label: "Route & USSD", icon: Radio },
-      { id: "circular", label: "Return Backhaul", icon: Truck },
-      { id: "pools", label: "Pool Manifests", icon: Users },
-      { id: "impact", label: "Delivery Impact", icon: BarChart3 },
+      { id: "dashboard", label: "Driver Cab HUD", mobileLabel: "Cab HUD", icon: Navigation },
+      { id: "shipments", label: "Route & USSD", mobileLabel: "Route", icon: Radio },
+      { id: "circular", label: "Return Backhaul", mobileLabel: "Backhaul", icon: Truck },
+      { id: "pools", label: "Pool Manifests", mobileLabel: "Pools", icon: Users },
+      { id: "impact", label: "Delivery Impact", mobileLabel: "Impact", icon: BarChart3 },
     ],
   },
   Buyer: {
@@ -109,10 +110,10 @@ const ROLE_META: Record<
     persona: "East Legon Buyer",
     icon: Store,
     nav: [
-      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { id: "listings", label: "Rescue Deals", icon: Tag },
-      { id: "shipments", label: "Track Delivery", icon: Truck },
-      { id: "impact", label: "Climate Receipts", icon: BarChart3 },
+      { id: "dashboard", label: "Dashboard", mobileLabel: "Home", icon: LayoutDashboard },
+      { id: "listings", label: "Rescue Deals", mobileLabel: "Deals", icon: Tag },
+      { id: "shipments", label: "Track Delivery", mobileLabel: "Track", icon: Truck },
+      { id: "impact", label: "Climate Receipts", mobileLabel: "Receipts", icon: BarChart3 },
     ],
   },
 };
@@ -319,7 +320,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <WifiOff className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Offline Queue Active</span>
-                <span className="hidden min-[400px]:inline sm:hidden">Offline</span>
+                <span className="sm:hidden">Offline</span>
                 {state.offlineQueue.length > 0 && (
                   <span className="rounded-full bg-amber-600 px-1.5 text-[10px] font-bold text-white">
                     {state.offlineQueue.length}
@@ -334,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </span>
                 <Wifi className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">System Online</span>
-                <span className="hidden min-[400px]:inline sm:hidden">Online</span>
+                <span className="sm:hidden">Online</span>
               </>
             )}
           </button>
@@ -347,7 +348,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={logoutAccount}
                 title={`Signed in as ${state.currentUser.fullName} — click to log out`}
                 aria-label="Log out"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:inline-flex"
               >
                 <LogOut className="h-3.5 w-3.5 shrink-0" />
                 <span>Logout</span>
@@ -379,7 +380,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => {
                   setNotifOpen((v) => !v);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 sm:h-9 sm:w-9"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
@@ -463,9 +464,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
-          {meta.nav.slice(0, 4).map(({ id, label, icon: Icon }) => {
+          {meta.nav.slice(0, 4).map(({ id, mobileLabel, icon: Icon }) => {
             const isActive = activeSection === id;
-            const shortLabel = label.split(" ")[0];
             return (
               <button
                 key={id}
@@ -484,7 +484,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                <span className="max-w-full truncate">{shortLabel}</span>
+                <span className="max-w-full truncate">{mobileLabel}</span>
                 {id === "listings" && kpis.rescueTierCount > 0 && (
                   <span className="absolute right-2 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white">
                     {kpis.rescueTierCount}
