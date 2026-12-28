@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  Clock,
   Plus,
   Volume2,
   Recycle,
@@ -26,7 +25,6 @@ import type { CropKey, ProduceGrade } from "@/types/agridev";
 export function ListingsView() {
   const {
     state,
-    advanceClock,
     buyRescueDeal,
     acceptFlashBid,
     splitHarvestBatch,
@@ -102,19 +100,11 @@ export function ListingsView() {
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             Batches crossing <strong>70% elapsed shelf life</strong> automatically
-            drop <strong>-30%</strong> into Rescue Tier. Sim clock: +{state.clockOffsetHours}h.
+            drop <strong>-30%</strong> into Rescue Tier in real time.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => advanceClock(4)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100"
-          >
-            <Clock className="h-3.5 w-3.5" />
-            Advance Clock (+4h)
-          </button>
           <button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}

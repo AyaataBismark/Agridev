@@ -17,7 +17,6 @@ import {
   Minus,
   Play,
   Pause,
-  FastForward,
   ShieldAlert,
   Radio,
   Route,
@@ -159,7 +158,6 @@ export function RealisticLeafletMap({
     state,
     userShipments,
     mobileMenuOpen,
-    advanceShipment,
     midRouteDivertShipment,
     submitUssdCheckIn,
   } = useAgriDev();
@@ -740,14 +738,6 @@ export function RealisticLeafletMap({
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => advanceShipment(shipment.id, 2)}
-                    className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-bold text-slate-800 shadow-sm hover:bg-slate-50 md:min-h-[32px] md:rounded-lg md:px-2.5 md:py-1 md:text-[10px]"
-                    title="Advance shipment +2h"
-                  >
-                    <FastForward className="h-3.5 w-3.5 text-[#1D56D8]" /> +2h
-                  </button>
                   <button
                     type="button"
                     onClick={() => setLiveTracking((v) => !v)}

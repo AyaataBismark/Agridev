@@ -13,7 +13,6 @@ import {
   Plus,
   X,
   Volume2,
-  Clock,
   CheckCircle2,
   Truck,
 } from "lucide-react";
@@ -59,7 +58,6 @@ export function FarmerWorkspace() {
     addListing,
     divertToCircular,
     joinPool,
-    advanceClock,
     setActiveSection,
   } = useAgriDev();
 
@@ -450,14 +448,6 @@ export function FarmerWorkspace() {
             >
               <Volume2 className="h-3.5 w-3.5 text-[#15803D]" />
               Listen
-            </button>
-            <button
-              type="button"
-              onClick={() => advanceClock(4)}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
-            >
-              <Clock className="h-3.5 w-3.5" />
-              +4h
             </button>
           </div>
         </div>
