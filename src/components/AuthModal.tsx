@@ -8,7 +8,6 @@ import {
   Tractor,
   ShoppingBag,
   Navigation,
-  Store,
   CheckCircle2,
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
@@ -42,13 +41,6 @@ const ROLE_CARDS: {
     desc: "Live route HUD & *713# USSD",
     icon: Navigation,
     accent: "border-sky-500 bg-sky-50 text-sky-800",
-  },
-  {
-    role: "Trader",
-    title: "Trader",
-    desc: "Market exchange & climate ledger",
-    icon: Store,
-    accent: "border-[#1D56D8] bg-blue-50 text-[#1D56D8]",
   },
 ];
 
@@ -199,7 +191,7 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
                 <p className="mt-0.5 text-[10px] font-medium text-amber-700">
                   Roles are permanently locked after registration and cannot be switched later.
                 </p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {ROLE_CARDS.map((rc) => {
                     const Icon = rc.icon;
                     const active = role === rc.role;
@@ -343,7 +335,7 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
                 <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                   Quick 1-Tap Demo Accounts
                 </p>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="mt-2 grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => handleQuickDemoLogin("Farmer")}
@@ -364,13 +356,6 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
                     className="rounded-xl border border-sky-200 bg-sky-50 py-2 text-[11px] font-bold text-sky-800 hover:bg-sky-100"
                   >
                     Driver
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickDemoLogin("Trader")}
-                    className="rounded-xl border border-blue-200 bg-blue-50 py-2 text-[11px] font-bold text-[#1D56D8] hover:bg-blue-100"
-                  >
-                    Trader
                   </button>
                 </div>
               </div>
