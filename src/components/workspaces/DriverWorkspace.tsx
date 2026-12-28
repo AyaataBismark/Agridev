@@ -50,7 +50,6 @@ export function DriverWorkspace() {
     state,
     kpis,
     activeShipment,
-    advanceShipment,
     midRouteDivertShipment,
     submitUssdCheckIn,
     reserveBackhaul,
@@ -297,11 +296,18 @@ export function DriverWorkspace() {
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
-                  onClick={() => advanceShipment(activeShipment.id, 1.5)}
+                  onClick={() => {
+                    const nextWp = activeShipment.waypoints.find((w) => !w.completed);
+                    if (nextWp) {
+                      handleQuickCheckIn(nextWp.code);
+                    } else {
+                      setActiveSection("shipments");
+                    }
+                  }}
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#14532D] py-2.5 text-xs font-extrabold text-white hover:bg-[#0F3D24]"
                 >
                   <Navigation className="h-3.5 w-3.5" />
-                  Navigate (+1.5h)
+                  Confirm Next Waypoint
                 </button>
                 <button
                   type="button"

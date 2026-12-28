@@ -444,6 +444,27 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
     [pushToast]
   );
 
+  // Real-time 1-minute wall-clock ticker for perishability countdowns
+  useEffect(() => {
+    if (!hydrated) return;
+    const id = window.setInterval(() => {
+      setState((prev) => {
+        const nextOffset = prev.clockOffsetHours + 1 / 60;
+        const updatedListings = prev.listings.map((item) => {
+          if (item.status !== "fresh") return item;
+          const after = computePerishability(item, nextOffset);
+          return after.isRescueTier ? { ...item, status: "rescue_tier" as const } : item;
+        });
+        return {
+          ...prev,
+          clockOffsetHours: nextOffset,
+          listings: updatedListings,
+        };
+      });
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [hydrated]);
+
   const advanceShipment = useCallback((shipmentId: string, hours: number) => {
     setState((prev) => {
       const shipments = prev.shipments.map((s) => {
@@ -1543,7 +1564,7 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       ghanaPostGps: string;
       password: string;
     }): { ok: boolean; message: string } => {
-      const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver", "Trader"];
+      const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver"];
       const safeRole: UserRole = allowedRoles.includes(payload.role)
         ? payload.role
         : "Farmer";
@@ -1648,10 +1669,10 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver", "Trader"];
+      const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver"];
       const safeRole: UserRole = allowedRoles.includes(found.role)
         ? found.role
-        : "Trader";
+        : "Farmer";
 
       setState((prev) => ({
         ...prev,

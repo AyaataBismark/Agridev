@@ -44,11 +44,8 @@ export function ShipmentsView() {
     null
   );
 
-  // Mid-Transit Diversion Simulator inputs (#3)
-  const [simDelayHours, setSimDelayHours] = useState(
-    activeShipment?.delayHours ?? 2.5
-  );
-  const [simTempC, setSimTempC] = useState(activeShipment?.avgTempC ?? 26);
+  const liveDelayHours = activeShipment?.delayHours ?? 0;
+  const liveTempC = activeShipment?.avgTempC ?? 26;
 
   // Custody Handoff Scan (#5)
   const [fromParty, setFromParty] = useState("Kofi Asante (Driver)");
@@ -87,8 +84,8 @@ export function ShipmentsView() {
     cargoWeightKg: activeShipment.cargoWeightKg,
     remainingShelfLifeHours: activeShipment.remainingShelfLifeHours,
     etaHours: activeShipment.etaHours,
-    delayHours: simDelayHours,
-    avgTempC: simTempC,
+    delayHours: liveDelayHours,
+    avgTempC: liveTempC,
   });
 
   const handleUssdSubmit = (e: React.FormEvent) => {
@@ -182,30 +179,14 @@ export function ShipmentsView() {
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-            <label className="font-semibold text-slate-700">
-              Delay Excursion (hrs): <strong>{simDelayHours}h</strong>
-              <input
-                type="range"
-                min={0}
-                max={12}
-                step={0.5}
-                value={simDelayHours}
-                onChange={(e) => setSimDelayHours(Number(e.target.value))}
-                className="mt-1 w-full accent-amber-500"
-              />
-            </label>
-            <label className="font-semibold text-slate-700">
-              Cabin Temp (°C): <strong>{simTempC}°C</strong>
-              <input
-                type="range"
-                min={8}
-                max={38}
-                step={1}
-                value={simTempC}
-                onChange={(e) => setSimTempC(Number(e.target.value))}
-                className="mt-1 w-full accent-rose-500"
-              />
-            </label>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-[10px] font-semibold text-slate-500">Live Delay</p>
+              <p className="font-extrabold text-slate-900">{liveDelayHours}h</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-[10px] font-semibold text-slate-500">Live Cabin Temp</p>
+              <p className="font-extrabold text-slate-900">{liveTempC}°C</p>
+            </div>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center text-xs">
