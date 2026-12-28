@@ -48,7 +48,7 @@ export function KpiRow() {
   return (
     <section
       aria-label="Key Performance Metrics"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4"
     >
       {cards.map((card) => {
         const Icon = card.icon;
@@ -57,21 +57,21 @@ export function KpiRow() {
             key={card.label}
             type="button"
             onClick={() => setActiveSection(card.target)}
-            className={`group flex items-center gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:shadow-md ${card.accent}`}
+            className={`group flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 text-left shadow-xs transition-all hover:shadow-md sm:gap-4 sm:p-4 ${card.accent}`}
           >
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${card.iconWrap}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 sm:h-12 sm:w-12 ${card.iconWrap}`}
             >
-              <Icon className="h-6 w-6" />
+              <Icon className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs">
                 {card.label}
               </p>
-              <p className="mt-0.5 truncate text-2xl font-extrabold tracking-tight text-[#0F172A]">
+              <p className="mt-0.5 truncate text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
                 {card.value}
               </p>
-              <p className="text-xs font-medium text-slate-500">
+              <p className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                 {card.subtitle}
               </p>
             </div>

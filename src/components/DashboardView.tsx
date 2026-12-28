@@ -29,9 +29,9 @@ export function DashboardView() {
   } = useAgriDev();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Command Bar: Persistence, Judge Sandbox (#19), Methodology (#12), Evidence Bundle (#20) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 shadow-xs">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <span className="font-bold text-[#0F1E36]">Command Center</span>
           <span className="text-slate-300">|</span>
@@ -51,9 +51,9 @@ export function DashboardView() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {/* Scripted Judge / Demo Sandbox Events (#19) */}
-          <div className="hidden items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5 sm:flex">
+          <div className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             <span className="inline-flex items-center gap-1 px-2 text-[10px] font-bold uppercase text-slate-500">
               <Sparkles className="h-3 w-3 text-[#1D56D8]" />
               Sandbox:
@@ -61,21 +61,21 @@ export function DashboardView() {
             <button
               type="button"
               onClick={() => runSandboxScenario("heatwave_delay")}
-              className="rounded-md px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+              className="whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
             >
               Heatwave Delay
             </button>
             <button
               type="button"
               onClick={() => runSandboxScenario("glut_surge")}
-              className="rounded-md px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+              className="whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
             >
               Glut Surge
             </button>
             <button
               type="button"
               onClick={() => runSandboxScenario("offline_conflict")}
-              className="rounded-md px-2 py-1 text-[11px] font-semibold text-[#1D56D8] hover:bg-blue-100"
+              className="whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold text-[#1D56D8] hover:bg-blue-100"
             >
               Sync Conflict
             </button>
@@ -84,7 +84,7 @@ export function DashboardView() {
           <button
             type="button"
             onClick={() => advanceClock(4)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100"
           >
             <Clock className="h-3.5 w-3.5" />
             +4h
@@ -92,7 +92,7 @@ export function DashboardView() {
           <button
             type="button"
             onClick={() => setMethodologyOpen(true)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <BookOpen className="h-3.5 w-3.5 text-[#1D56D8]" />
             Methodology
@@ -100,7 +100,7 @@ export function DashboardView() {
           <button
             type="button"
             onClick={exportPilotEvidenceBundle}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#0F1E36] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#0F1E36] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
           >
             <PackageCheck className="h-3.5 w-3.5 text-emerald-400" />
             Evidence Bundle
@@ -108,8 +108,9 @@ export function DashboardView() {
           <button
             type="button"
             onClick={resetDemoState}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
             title="Reset demo sandbox"
+            aria-label="Reset demo sandbox"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

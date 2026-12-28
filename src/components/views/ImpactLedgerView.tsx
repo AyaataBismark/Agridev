@@ -134,28 +134,28 @@ export function ImpactLedgerView() {
       </div>
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <Leaf className="h-5 w-5 text-emerald-600" />
-          <p className="mt-2 text-xs font-semibold text-slate-500">Total Food Diverted</p>
-          <p className="text-2xl font-extrabold text-slate-900">{kpis.wasteDivertedTons} t</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+          <Leaf className="h-4 w-4 text-emerald-600 sm:h-5 sm:w-5" />
+          <p className="mt-1.5 text-[11px] font-semibold text-slate-500 sm:mt-2 sm:text-xs">Total Food Diverted</p>
+          <p className="text-lg font-extrabold text-slate-900 sm:text-2xl">{kpis.wasteDivertedTons} t</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <Cloud className="h-5 w-5 text-[#0F1E36]" />
-          <p className="mt-2 text-xs font-semibold text-slate-500">CO₂e Prevented</p>
-          <p className="text-2xl font-extrabold text-slate-900">{kpis.ghgPreventedTons} t</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+          <Cloud className="h-4 w-4 text-[#0F1E36] sm:h-5 sm:w-5" />
+          <p className="mt-1.5 text-[11px] font-semibold text-slate-500 sm:mt-2 sm:text-xs">CO₂e Prevented</p>
+          <p className="text-lg font-extrabold text-slate-900 sm:text-2xl">{kpis.ghgPreventedTons} t</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <Droplets className="h-5 w-5 text-[#1D56D8]" />
-          <p className="mt-2 text-xs font-semibold text-slate-500">Water Saved (Logged)</p>
-          <p className="text-2xl font-extrabold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+          <Droplets className="h-4 w-4 text-[#1D56D8] sm:h-5 sm:w-5" />
+          <p className="mt-1.5 text-[11px] font-semibold text-slate-500 sm:mt-2 sm:text-xs">Water Saved (Logged)</p>
+          <p className="text-lg font-extrabold text-slate-900 sm:text-2xl">
             {kpis.totalWaterSavedLiters.toLocaleString()} L
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <Wallet className="h-5 w-5 text-amber-600" />
-          <p className="mt-2 text-xs font-semibold text-slate-500">Revenue Protected</p>
-          <p className="text-2xl font-extrabold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+          <Wallet className="h-4 w-4 text-amber-600 sm:h-5 sm:w-5" />
+          <p className="mt-1.5 text-[11px] font-semibold text-slate-500 sm:mt-2 sm:text-xs">Revenue Protected</p>
+          <p className="text-lg font-extrabold text-slate-900 sm:text-2xl">
             GH₵{kpis.totalRevenueProtectedGhs.toLocaleString()}
           </p>
         </div>
