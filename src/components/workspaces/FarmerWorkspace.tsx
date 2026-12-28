@@ -2,20 +2,18 @@
 
 import { useState } from "react";
 import {
-  Search,
-  Package,
+  Sprout,
   ShoppingCart,
-  ChevronRight,
-  Leaf,
-  ArrowRight,
+  Coins,
+  Recycle,
   MapPin,
-  MoreVertical,
-  BarChart3,
+  ArrowRight,
+  Leaf,
+  MoreHorizontal,
   Plus,
   X,
   Volume2,
   Clock,
-  Recycle,
   CheckCircle2,
   Truck,
 } from "lucide-react";
@@ -47,6 +45,13 @@ const FARMER_CROP_IMAGES: Record<string, string> = {
     "https://upload.wikimedia.org/wikipedia/commons/a/a4/Garden_Egg%28Fresh%29.jpg",
 };
 
+function getGreeting(): string {
+  const hr = new Date().getHours();
+  if (hr < 12) return "Good morning,";
+  if (hr < 17) return "Good afternoon,";
+  return "Good evening,";
+}
+
 export function FarmerWorkspace() {
   const {
     state,
@@ -58,7 +63,6 @@ export function FarmerWorkspace() {
     setActiveSection,
   } = useAgriDev();
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
@@ -70,6 +74,7 @@ export function FarmerWorkspace() {
   const [ghanaPostGps, setGhanaPostGps] = useState("NT-015-9902");
   const [imageUrl, setImageUrl] = useState<string | undefined>();
 
+  const farmerName = state.currentUser?.fullName || "Ama Mensah";
   const activeLots = state.listings.filter(
     (l) => l.status !== "rescued" && l.status !== "diverted" && l.status !== "sold"
   );
@@ -83,16 +88,6 @@ export function FarmerWorkspace() {
     ? Math.min(100, Math.round((myPool.cratesFilled / myPool.cratesTarget) * 100))
     : 0;
 
-  const filteredProduce = state.listings.filter((item) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      item.cropName.toLowerCase().includes(q) ||
-      item.marketLocation.toLowerCase().includes(q) ||
-      item.originRegion.toLowerCase().includes(q)
-    );
-  });
-
   const handleQuickLog = (e: React.FormEvent) => {
     e.preventDefault();
     const factor = CROP_FAO_FACTORS[cropKey];
@@ -100,9 +95,9 @@ export function FarmerWorkspace() {
       cropName: `${factor.label} (${grade})`,
       cropKey,
       grade,
-      marketLocation: state.currentUser?.region || "Accra, Ghana",
+      marketLocation: state.currentUser?.region || "Tamale Central",
       originRegion: "Northern (Tamale)",
-      farmerName: state.currentUser?.fullName || "Ama Mensah",
+      farmerName,
       weightKg,
       crateCount,
       basePriceGhs: Math.round(weightKg * factor.defaultPricePerKgGhs),
@@ -116,8 +111,8 @@ export function FarmerWorkspace() {
 
   const handleVoiceBrief = () => {
     speakText(
-      `Welcome ${state.currentUser?.fullName ?? "Ama"}. You have ${activeLots.length} products listed totaling ${totalCratesReady} crates. ` +
-        `Your Circular Credits balance is ${kpis.creditBalance} points. ` +
+      `Welcome ${farmerName}. You have ${activeLots.length} products listed totaling ${totalCratesReady} crates. ` +
+        `Total sales protected is ${kpis.totalRevenueProtectedGhs} Ghana cedis, and ${kpis.wasteDivertedTons.toFixed(1)} tons of food diverted. ` +
         `Pickup pool is ${poolPct} percent full.`
     );
   };
@@ -133,88 +128,121 @@ export function FarmerWorkspace() {
 
   return (
     <div className="space-y-4">
-      {/* Hero Banner — "Your farm, your marketplace." */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F3D24] via-[#165B33] to-[#1F7A44] p-4 text-white shadow-sm sm:p-6">
-        {/* Right-side Farmer Photo with seamless gradient blend */}
+      {/* Greeting Hero Banner */}
+      <section className="relative min-h-[152px] overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F3D24] via-[#165B33] to-[#1F7A44] p-4 text-white shadow-sm sm:min-h-[172px] sm:p-6">
         <div
           role="img"
           aria-label="Farmer holding a wooden crate of fresh produce"
-          className="pointer-events-none absolute inset-y-0 right-0 w-[46%] bg-cover bg-top opacity-95 sm:w-[42%]"
-          style={{ backgroundImage: "url('/images/farmer-hero.jpg')" }}
+          className="pointer-events-none absolute inset-y-0 right-0 w-[44%] bg-cover bg-top opacity-95 sm:w-[40%]"
+          style={{ backgroundImage: "url('/images/buyer-hero.jpg')" }}
         />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-[48%] bg-gradient-to-r from-[#165B33] via-[#165B33]/35 to-transparent sm:w-[44%]" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%] bg-gradient-to-r from-[#165B33] via-[#165B33]/35 to-transparent sm:w-[42%]" />
 
-        <div className="relative z-10 max-w-[65%] sm:max-w-[58%]">
-          <h2 className="text-2xl font-extrabold leading-[1.12] tracking-tight sm:text-3xl">
-            Your farm,
-            <span className="block text-[#6EE755]">your marketplace.</span>
+        <div className="relative z-10 max-w-[65%] sm:max-w-[60%]">
+          <h2 className="text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+            {getGreeting()}
+            <span className="block text-[#6EE755]">{farmerName}! &#x1F44B;</span>
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-emerald-50/90 sm:text-sm">
-            Sell your harvest directly to consumers. Grow your business with AgriDev.
+            Your farm, your marketplace. Let&apos;s grow together.
           </p>
-
-          {/* Embedded Pill Search Input */}
-          <div className="mt-3.5 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-slate-800 shadow-sm sm:mt-4 sm:max-w-sm">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search produce, orders..."
-              className="min-w-0 flex-1 bg-transparent text-xs font-medium text-slate-800 outline-none placeholder:text-slate-400 sm:text-sm"
-            />
-          </div>
         </div>
       </section>
 
-      {/* 2-Column Stat Cards: Products Listed & Orders Received */}
-      <section className="grid grid-cols-2 gap-2.5 sm:gap-4">
+      {/* 4 Compact KPI Cards */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         <button
           type="button"
           onClick={() => setActiveSection("listings")}
-          className="flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 text-left shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm sm:gap-3.5 sm:p-4"
+          className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-3 text-left shadow-xs transition-all hover:border-emerald-400 sm:p-3.5"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D] sm:h-12 sm:w-12">
-            <Package className="h-5 w-5 sm:h-6 sm:w-6" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-semibold text-slate-600 sm:text-xs">
-              Products Listed
-            </p>
-            <p className="mt-0.5 text-xl font-extrabold leading-none text-[#0F172A] sm:text-2xl">
-              {String(activeLots.length).padStart(2, "0")}
-            </p>
-            <p className="mt-1 truncate text-[10px] font-bold text-[#16A34A] sm:text-xs">
-              &uarr; +20% this month
-            </p>
+          <div className="flex items-center gap-2">
+            <Sprout className="h-5 w-5 shrink-0 text-[#15803D]" />
+            <span className="text-xl font-extrabold leading-none text-[#0F172A] sm:text-2xl">
+              {activeLots.length}
+            </span>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+          <p className="mt-1.5 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+            Products Listed
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold text-[#16A34A]">&uarr; +20%</p>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSection("pools")}
-          className="flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 text-left shadow-xs transition-all hover:border-amber-300 hover:shadow-sm sm:gap-3.5 sm:p-4"
+          className="rounded-2xl border border-[#FDE68A] bg-[#FEF3C7]/65 p-3 text-left shadow-xs transition-all hover:border-amber-400 sm:p-3.5"
         >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309] sm:h-12 sm:w-12">
-            <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] font-semibold text-slate-600 sm:text-xs">
-              Orders Received
-            </p>
-            <p className="mt-0.5 text-xl font-extrabold leading-none text-[#0F172A] sm:text-2xl">
-              {String(ordersReceivedCount).padStart(2, "0")}
-            </p>
-            <p className="mt-1 truncate text-[10px] font-bold text-[#16A34A] sm:text-xs">
-              &uarr; +33% this month
-            </p>
+          <div className="flex items-center gap-2">
+            <ShoppingCart className="h-5 w-5 shrink-0 text-[#B45309]" />
+            <span className="text-xl font-extrabold leading-none text-[#0F172A] sm:text-2xl">
+              {ordersReceivedCount}
+            </span>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+          <p className="mt-1.5 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+            Orders Received
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold text-[#16A34A]">&uarr; +33%</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveSection("impact")}
+          className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-3 text-left shadow-xs transition-all hover:border-emerald-400 sm:p-3.5"
+        >
+          <div className="flex items-center gap-1.5">
+            <Coins className="h-5 w-5 shrink-0 text-[#15803D]" />
+            <span className="truncate text-lg font-extrabold leading-none text-[#0F172A] sm:text-xl">
+              GH&#x20B5; {kpis.totalRevenueProtectedGhs.toLocaleString()}
+            </span>
+          </div>
+          <p className="mt-1.5 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+            Total Sales
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold text-[#16A34A]">&uarr; +42%</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveSection("circular")}
+          className="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-left shadow-xs transition-all hover:border-blue-400 sm:p-3.5"
+        >
+          <div className="flex items-center gap-2">
+            <Recycle className="h-5 w-5 shrink-0 text-[#0284C7]" />
+            <span className="text-xl font-extrabold leading-none text-[#0F172A] sm:text-2xl">
+              {kpis.wasteDivertedTons.toFixed(1)} t
+            </span>
+          </div>
+          <p className="mt-1.5 truncate text-[11px] font-semibold text-slate-700 sm:text-xs">
+            Food Diverted
+          </p>
+          <p className="mt-0.5 text-[11px] font-bold text-[#16A34A]">&uarr; +18%</p>
         </button>
       </section>
 
-      {/* "Your Produce" Section */}
+      {/* Live Pickup & Delivery Tracker */}
+      <section className="space-y-2">
+        <div className="flex items-center justify-between px-0.5">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-[#16A34A] sm:h-5 sm:w-5" />
+            <h3 className="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg">
+              Live Pickup &amp; Delivery Tracker
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveSection("pools")}
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D] hover:underline"
+          >
+            <span>View Full Map</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <LiveShipmentMap compact />
+      </section>
+
+      {/* Your Produce Horizontal Card Row */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-2">
@@ -226,15 +254,15 @@ export function FarmerWorkspace() {
           <button
             type="button"
             onClick={() => setActiveSection("listings")}
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D] hover:underline sm:text-sm"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D] hover:underline"
           >
-            <span>View All</span>
+            <span>Manage Products</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="space-y-2.5">
-          {filteredProduce.slice(0, 5).map((item) => {
+        <div className="no-scrollbar grid auto-cols-[62%] grid-flow-col gap-3 overflow-x-auto pb-1 sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible">
+          {state.listings.slice(0, 6).map((item) => {
             const snap = computePerishability(item, state.clockOffsetHours);
             const done =
               item.status === "rescued" ||
@@ -252,82 +280,58 @@ export function FarmerWorkspace() {
             return (
               <div
                 key={item.id}
-                className="relative rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs transition-all hover:border-emerald-200 sm:p-3.5"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-xs"
               >
-                <div className="flex items-center gap-3">
-                  {/* Crop Thumbnail */}
+                <div className="relative h-24 w-full overflow-hidden rounded-xl bg-slate-100 sm:h-28">
                   <div
                     role="img"
                     aria-label={item.cropName}
-                    className="h-16 w-20 shrink-0 rounded-xl bg-slate-100 bg-cover bg-center sm:h-[72px] sm:w-24"
+                    className="h-full w-full bg-cover bg-center"
                     style={{ backgroundImage: `url('${thumbUrl}')` }}
                   />
+                  {done ? (
+                    <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-slate-800/85 px-2 py-0.5 text-[10px] font-bold text-white">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                      Diverted
+                    </span>
+                  ) : snap.isRescueTier ? (
+                    <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                      Rescue -{snap.discountAppliedPct}%
+                    </span>
+                  ) : (
+                    <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-[#16A34A] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Listed
+                    </span>
+                  )}
+                </div>
 
-                  {/* Produce Details */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="truncate text-sm font-extrabold text-[#0F172A] sm:text-base">
-                        {item.cropName.replace(/ \(.+\)/, "")}
-                      </h4>
-
-                      {/* Status Pill + Menu */}
-                      <div className="flex shrink-0 items-center gap-1">
-                        {done ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                            Diverted
-                          </span>
-                        ) : snap.isRescueTier ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                            Rescue -{snap.discountAppliedPct}%
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-[#15803D]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                            Listed
-                          </span>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenMenuId((cur) => (cur === item.id ? null : item.id))
-                          }
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                          aria-label={`Actions for ${item.cropName}`}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 sm:text-xs">
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
-                        {item.marketLocation}
-                      </span>
-                      <span className="text-slate-300">|</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Package className="h-3 w-3 shrink-0 text-slate-400" />
-                        {item.weightKg} kg available
-                      </span>
+                <div className="mt-2">
+                  <h4 className="truncate text-sm font-extrabold text-[#0F172A]">
+                    {item.cropName.replace(/ \(.+\)/, "")}
+                  </h4>
+                  <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                    {item.weightKg} kg available
+                  </p>
+                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                    <p className="text-sm font-extrabold text-[#15803D]">
+                      GH&#x20B5; {pricePerKg}/kg
                     </p>
-
-                    <div className="mt-1 flex items-center justify-between gap-2">
-                      <p className="text-sm font-extrabold text-[#15803D] sm:text-base">
-                        GH&#x20B5; {pricePerKg}/kg
-                      </p>
-                      <span className="text-[10px] font-semibold text-slate-400">
-                        {item.crateCount} crates &bull; {item.grade}
-                      </span>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenMenuId((cur) => (cur === item.id ? null : item.id))
+                      }
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      aria-label={`More options for ${item.cropName}`}
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Expandable Quick Action Drawer (Shelf Life + BSF Divert) */}
                 {openMenuId === item.id && (
-                  <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3">
+                  <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5">
                     <ShelfLifeMeter
                       cropName={item.cropName}
                       baseShelfLifeHours={item.shelfLifeTotalHours}
@@ -337,39 +341,31 @@ export function FarmerWorkspace() {
                       compact
                     />
                     {!done && (
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            divertToCircular(item.id);
-                            setOpenMenuId(null);
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-                        >
-                          <Recycle className="h-3.5 w-3.5" />
-                          Divert to BSF (+50 pts)
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          divertToCircular(item.id);
+                          setOpenMenuId(null);
+                        }}
+                        className="inline-flex w-full items-center justify-center gap-1 rounded-xl bg-[#059669] py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                      >
+                        <Recycle className="h-3.5 w-3.5" />
+                        Divert to BSF (+50 pts)
+                      </button>
                     )}
                   </div>
                 )}
               </div>
             );
           })}
-
-          {filteredProduce.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-xs text-slate-500">
-              No produce matches &ldquo;{searchQuery}&rdquo;.
-            </div>
-          )}
         </div>
       </section>
 
       {/* "Ready to sell more?" CTA Banner */}
       <section className="flex flex-col justify-between gap-3 rounded-2xl border border-[#BBF7D0] bg-gradient-to-r from-[#DDF3DC] via-[#E5F6E4] to-[#D4EFD3] p-4 shadow-xs sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/75 text-[#14532D] shadow-xs">
-            <BarChart3 className="h-6 w-6" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#14532D] shadow-xs">
+            <Sprout className="h-6 w-6" />
           </div>
           <div>
             <h3 className="text-base font-extrabold text-[#0F172A]">
@@ -391,7 +387,7 @@ export function FarmerWorkspace() {
         </button>
       </section>
 
-      {/* Secondary Farmer Tools: Pickup Pool, BSF & Voice Controls */}
+      {/* Secondary Farmer Tools: Pickup Pool, Circular Credits & Voice */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
           <div className="flex items-center justify-between">
@@ -433,7 +429,7 @@ export function FarmerWorkspace() {
                 Circular Credits &amp; Voice
               </h4>
               <p className="mt-1 text-lg font-extrabold text-[#15803D]">
-                {kpis.creditBalance} pts &bull; GH&#x20B5;{kpis.totalRevenueProtectedGhs.toLocaleString()} saved
+                {kpis.creditBalance} pts &bull; {totalCratesReady} crates ready
               </p>
             </div>
             <CircularSproutArtwork className="h-10 w-12" />
@@ -466,9 +462,6 @@ export function FarmerWorkspace() {
           </div>
         </div>
       </section>
-
-      {/* Live Map showing approaching Pickup Trucks & Nearby Buyers */}
-      <LiveShipmentMap compact />
 
       {/* Add New Produce Modal */}
       {addModalOpen && (
