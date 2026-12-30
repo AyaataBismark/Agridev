@@ -1,4 +1,4 @@
-const CACHE_NAME = "agridev-pwa-v1";
+const CACHE_NAME = "agridev-pwa-v2";
 const PRECACHE_URLS = [
   "/",
   "/icons/icon-192.png",
