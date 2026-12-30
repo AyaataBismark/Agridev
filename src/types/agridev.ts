@@ -240,6 +240,46 @@ export interface RegisteredAccount {
   createdAt: string;
 }
 
+export interface MarketplaceMessage {
+  id: string;
+  conversationId: string;
+  listingId?: string;
+  cropName?: string;
+  senderId: string;
+  senderName: string;
+  senderRole: UserRole;
+  recipientName: string;
+  text: string;
+  imageUrl?: string;
+  timestamp: string;
+  status: "sent" | "delivered" | "read";
+}
+
+export interface PurchaseEnquiry {
+  id: string;
+  listingId: string;
+  cropName: string;
+  buyerId: string;
+  buyerName: string;
+  farmerName: string;
+  quantityKg: number;
+  proposedPriceGhs: number;
+  note?: string;
+  status: "pending" | "accepted" | "declined";
+  createdAt: string;
+}
+
+export interface CallLogEntry {
+  id: string;
+  peerName: string;
+  cropName?: string;
+  mode: "voice" | "video";
+  direction: "outgoing" | "incoming";
+  status: "connected" | "missed" | "ended" | "declined";
+  durationSec: number;
+  timestamp: string;
+}
+
 export interface AgriDevState {
   listings: ProduceListing[];
   shipments: Shipment[];
@@ -250,6 +290,10 @@ export interface AgriDevState {
   markets: MarketNode[];
   notifications: AppNotification[];
   offlineQueue: OfflineQueuedAction[];
+  messages?: MarketplaceMessage[];
+  enquiries?: PurchaseEnquiry[];
+  callHistory?: CallLogEntry[];
+  blockedUsers?: string[];
   clockOffsetHours: number;
   isOfflineMode: boolean;
   userRole: UserRole;

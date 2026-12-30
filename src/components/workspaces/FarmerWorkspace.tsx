@@ -58,6 +58,7 @@ export function FarmerWorkspace() {
     addListing,
     divertToCircular,
     joinPool,
+    respondToEnquiry,
     setActiveSection,
   } = useAgriDev();
 
@@ -452,6 +453,70 @@ export function FarmerWorkspace() {
           </div>
         </div>
       </section>
+
+      {/* Incoming Buyer Purchase Enquiries */}
+      {(state.enquiries ?? []).length > 0 && (
+        <section className="rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-[#17251E]">
+              Buyer Purchase Enquiries ({(state.enquiries ?? []).length})
+            </h3>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#047A43]">
+              Live Marketplace
+            </span>
+          </div>
+          <div className="mt-3 space-y-2.5">
+            {(state.enquiries ?? []).map((enq) => (
+              <div
+                key={enq.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2EAE5] bg-[#F3F7F5]/60 p-3 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-extrabold text-[#17251E]">
+                    {enq.buyerName} &rarr; {enq.cropName}
+                  </p>
+                  <p className="text-[11px] text-[#718078]">
+                    {enq.quantityKg} kg &bull; Proposed GH&#x20B5;{enq.proposedPriceGhs} &bull; {enq.createdAt}
+                  </p>
+                  {enq.note && (
+                    <p className="mt-0.5 italic text-[11px] text-[#17251E]/80">
+                      &ldquo;{enq.note}&rdquo;
+                    </p>
+                  )}
+                </div>
+                {enq.status === "pending" ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => respondToEnquiry(enq.id, "accepted")}
+                      className="rounded-full bg-[#047A43] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#079B50]"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => respondToEnquiry(enq.id, "declined")}
+                      className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                ) : (
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
+                      enq.status === "accepted"
+                        ? "bg-emerald-100 text-[#047A43]"
+                        : "bg-rose-100 text-rose-700"
+                    }`}
+                  >
+                    {enq.status}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Add New Produce Modal */}
       {addModalOpen && (

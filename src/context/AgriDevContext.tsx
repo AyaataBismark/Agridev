@@ -25,6 +25,7 @@ import {
   type FlashBidOffer,
 } from "@/lib/advancedEngine";
 import { isSupabaseConfigured } from "@/lib/supabase";
+import { publishCommsSignal, subscribeCommsSignals } from "@/lib/commsChannel";
 import {
   DEMO_USER_IDS,
   isSectionAllowedForRole,
@@ -32,7 +33,10 @@ import {
 } from "@/lib/ownership";
 import type {
   AgriDevState,
+  CallLogEntry,
   CropKey,
+  MarketplaceMessage,
+  PurchaseEnquiry,
   NavSection,
   OfflineQueuedAction,
   ProduceGrade,
@@ -123,6 +127,26 @@ interface AgriDevContextValue {
   };
   loginDemoAccount: (role: UserRole) => void;
   logoutAccount: () => void;
+  sendMarketplaceMessage: (payload: {
+    conversationId: string;
+    recipientName: string;
+    text: string;
+    imageUrl?: string;
+    listingId?: string;
+    cropName?: string;
+  }) => void;
+  markConversationRead: (conversationId: string) => void;
+  submitPurchaseEnquiry: (payload: {
+    listingId: string;
+    cropName: string;
+    farmerName: string;
+    quantityKg: number;
+    proposedPriceGhs: number;
+    note?: string;
+  }) => void;
+  respondToEnquiry: (enquiryId: string, decision: "accepted" | "declined") => void;
+  blockUser: (userName: string, reportReason?: string) => void;
+  logCallRecord: (entry: Omit<CallLogEntry, "id" | "timestamp">) => void;
   joinPool: (poolId: string, crates?: number) => void;
   createPool: (payload: {
     title: string;
@@ -1738,6 +1762,244 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
     pushToast("Signed out", "blue", "Switched back to guest preview mode.");
   }, [pushToast]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    return subscribeCommsSignals((signal) => {
+      if (signal.kind !== "chat_message") return;
+      const myId = state.currentUser?.id ?? "guest";
+      if (signal.senderId === myId) return;
+      setState((prev) => {
+        if ((prev.blockedUsers ?? []).includes(signal.senderName)) return prev;
+        const incoming: MarketplaceMessage = {
+          id: makeId("msg"),
+          conversationId: signal.conversationId,
+          listingId: signal.listingId,
+          cropName: signal.cropName,
+          senderId: signal.senderId,
+          senderName: signal.senderName,
+          senderRole: "Farmer",
+          recipientName: signal.recipientName,
+          text: signal.text,
+          imageUrl: signal.imageUrl,
+          timestamp: signal.timestamp,
+          status: "delivered",
+        };
+        return {
+          ...prev,
+          messages: [...(prev.messages ?? []), incoming],
+          notifications: [
+            {
+              id: makeId("ntf"),
+              title: `New message from ${signal.senderName}`,
+              body: signal.text || "Sent an image",
+              severity: "emerald",
+              timestamp: "Just now",
+              read: false,
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+    });
+  }, [hydrated, state.currentUser?.id]);
+
+  const sendMarketplaceMessage = useCallback(
+    (payload: {
+      conversationId: string;
+      recipientName: string;
+      text: string;
+      imageUrl?: string;
+      listingId?: string;
+      cropName?: string;
+    }) => {
+      const senderId = state.currentUser?.id ?? `usr-${state.userRole.toLowerCase()}`;
+      const senderName = state.currentUser?.fullName ?? state.userRole;
+      const senderRole = state.currentUser?.role ?? state.userRole;
+      const timestamp = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const msg: MarketplaceMessage = {
+        id: makeId("msg"),
+        conversationId: payload.conversationId,
+        listingId: payload.listingId,
+        cropName: payload.cropName,
+        senderId,
+        senderName,
+        senderRole,
+        recipientName: payload.recipientName,
+        text: payload.text,
+        imageUrl: payload.imageUrl,
+        timestamp,
+        status: "delivered",
+      };
+      setState((prev) => ({
+        ...prev,
+        messages: [...(prev.messages ?? []), msg],
+      }));
+      publishCommsSignal({
+        kind: "chat_message",
+        conversationId: payload.conversationId,
+        senderId,
+        senderName,
+        recipientName: payload.recipientName,
+        text: payload.text,
+        imageUrl: payload.imageUrl,
+        listingId: payload.listingId,
+        cropName: payload.cropName,
+        timestamp,
+      });
+    },
+    [state.currentUser, state.userRole]
+  );
+
+  const markConversationRead = useCallback((conversationId: string) => {
+    setState((prev) => ({
+      ...prev,
+      messages: (prev.messages ?? []).map((m) =>
+        m.conversationId === conversationId ? { ...m, status: "read" as const } : m
+      ),
+    }));
+  }, []);
+
+  const submitPurchaseEnquiry = useCallback(
+    (payload: {
+      listingId: string;
+      cropName: string;
+      farmerName: string;
+      quantityKg: number;
+      proposedPriceGhs: number;
+      note?: string;
+    }) => {
+      const buyerId = state.currentUser?.id ?? "usr-demo-buyer";
+      const buyerName = state.currentUser?.fullName ?? "Buyer";
+      const enquiry: PurchaseEnquiry = {
+        id: makeId("enq"),
+        listingId: payload.listingId,
+        cropName: payload.cropName,
+        buyerId,
+        buyerName,
+        farmerName: payload.farmerName,
+        quantityKg: payload.quantityKg,
+        proposedPriceGhs: payload.proposedPriceGhs,
+        note: payload.note,
+        status: "pending",
+        createdAt: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+      const convId = `conv-${payload.farmerName.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+      const summaryText = `Purchase Enquiry: ${payload.quantityKg} kg of ${payload.cropName} at GH₵${payload.proposedPriceGhs}${payload.note ? ` — "${payload.note}"` : ""}`;
+      setState((prev) => ({
+        ...prev,
+        enquiries: [enquiry, ...(prev.enquiries ?? [])],
+        notifications: [
+          {
+            id: makeId("ntf"),
+            title: `Purchase Enquiry Sent to ${payload.farmerName}`,
+            body: summaryText,
+            severity: "emerald",
+            timestamp: "Just now",
+            read: false,
+          },
+          ...prev.notifications,
+        ],
+      }));
+      sendMarketplaceMessage({
+        conversationId: convId,
+        recipientName: payload.farmerName,
+        text: summaryText,
+        listingId: payload.listingId,
+        cropName: payload.cropName,
+      });
+      pushToast(
+        "Purchase Enquiry Sent",
+        "emerald",
+        `${payload.farmerName} received your enquiry for ${payload.quantityKg} kg.`
+      );
+    },
+    [pushToast, sendMarketplaceMessage, state.currentUser]
+  );
+
+  const respondToEnquiry = useCallback(
+    (enquiryId: string, decision: "accepted" | "declined") => {
+      setState((prev) => {
+        const target = (prev.enquiries ?? []).find((e) => e.id === enquiryId);
+        if (!target) return prev;
+        return {
+          ...prev,
+          enquiries: (prev.enquiries ?? []).map((e) =>
+            e.id === enquiryId ? { ...e, status: decision } : e
+          ),
+          notifications: [
+            {
+              id: makeId("ntf"),
+              title: `Enquiry ${decision === "accepted" ? "Accepted" : "Declined"}`,
+              body: `${target.farmerName} ${decision} enquiry for ${target.quantityKg} kg of ${target.cropName}.`,
+              severity: decision === "accepted" ? "emerald" : "amber",
+              timestamp: "Just now",
+              read: false,
+            },
+            ...prev.notifications,
+          ],
+        };
+      });
+      pushToast(
+        `Enquiry ${decision}`,
+        decision === "accepted" ? "emerald" : "amber"
+      );
+    },
+    [pushToast]
+  );
+
+  const blockUser = useCallback(
+    (userName: string, reportReason?: string) => {
+      setState((prev) => ({
+        ...prev,
+        blockedUsers: Array.from(new Set([...(prev.blockedUsers ?? []), userName])),
+      }));
+      pushToast(
+        reportReason ? `Reported & Blocked ${userName}` : `Blocked ${userName}`,
+        "amber",
+        reportReason ? `Reason logged: ${reportReason}` : "You will no longer receive messages or calls."
+      );
+    },
+    [pushToast]
+  );
+
+  const logCallRecord = useCallback(
+    (entry: Omit<CallLogEntry, "id" | "timestamp">) => {
+      const record: CallLogEntry = {
+        ...entry,
+        id: makeId("call"),
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+      setState((prev) => ({
+        ...prev,
+        callHistory: [record, ...(prev.callHistory ?? [])].slice(0, 20),
+        notifications:
+          entry.status === "missed"
+            ? [
+                {
+                  id: makeId("ntf"),
+                  title: `Missed ${entry.mode} call`,
+                  body: `Missed ${entry.mode} call with ${entry.peerName}`,
+                  severity: "amber",
+                  timestamp: "Just now",
+                  read: false,
+                },
+                ...prev.notifications,
+              ]
+            : prev.notifications,
+      }));
+    },
+    []
+  );
+
   const markNotificationsRead = useCallback(() => {
     setState((prev) => ({
       ...prev,
@@ -1948,6 +2210,12 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       loginAccount,
       loginDemoAccount,
       logoutAccount,
+      sendMarketplaceMessage,
+      markConversationRead,
+      submitPurchaseEnquiry,
+      respondToEnquiry,
+      blockUser,
+      logCallRecord,
       joinPool,
       createPool,
       reserveBackhaul,
@@ -2001,6 +2269,12 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       loginAccount,
       loginDemoAccount,
       logoutAccount,
+      sendMarketplaceMessage,
+      markConversationRead,
+      submitPurchaseEnquiry,
+      respondToEnquiry,
+      blockUser,
+      logCallRecord,
       joinPool,
       createPool,
       reserveBackhaul,
