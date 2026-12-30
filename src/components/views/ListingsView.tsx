@@ -93,26 +93,46 @@ export function ListingsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0F1E36]">
-            Perishability Countdown & Rescue-Price Exchange
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Batches crossing <strong>70% elapsed shelf life</strong> automatically
-            drop <strong>-30%</strong> into Rescue Tier in real time.
-          </p>
-        </div>
+      {/* Dark-Emerald Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#072617] via-[#0E3F26] to-[#155E38] p-4 text-white shadow-sm sm:p-6">
+        <div
+          role="img"
+          aria-label="Fresh tomatoes"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-cover bg-center opacity-85 sm:w-[36%]"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1546094096-0df4bcaaa337?auto=format&fit=crop&w=700&q=80')",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[44%] bg-gradient-to-r from-[#0E3F26] via-[#0E3F26]/45 to-transparent sm:w-[38%]" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowAddForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D56D8] px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Log Produce Batch
-          </button>
+        <div className="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="max-w-[68%] sm:max-w-[60%]">
+            <h2 className="text-base font-extrabold leading-tight text-white sm:text-xl">
+              Perishability Countdown &amp; Rescue-Price Exchange
+            </h2>
+            <p className="mt-1 text-[11px] leading-relaxed text-emerald-100/90 sm:text-xs">
+              Batches crossing <strong className="text-[#6EE755]">70%</strong> shelf life automatically drop{" "}
+              <strong className="text-[#FDE047]">-30%</strong> into Rescue Tier.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAddForm((v) => !v)}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-extrabold text-white shadow-sm ring-1 ring-white/25 hover:bg-[#15803D]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Log Produce Batch &rarr;
+            </button>
+          </div>
+
+          <div className="hidden flex-col items-end gap-1.5 sm:flex">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#22C55E] bg-[#072617]/90 text-sm font-extrabold text-white shadow-md">
+              70%
+            </span>
+            <span className="rounded-xl bg-[#FACC15] px-2.5 py-1 text-[10px] font-extrabold text-slate-950 shadow-sm">
+              -30% RESCUE PRICE
+            </span>
+          </div>
         </div>
       </div>
 
@@ -242,22 +262,22 @@ export function ListingsView() {
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
         {(["ALL", "Grade-A", "Grade-B", "Grade-C"] as const).map((g) => (
           <button
             key={g}
             type="button"
             onClick={() => setGradeFilter(g)}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
               gradeFilter === g
-                ? "border-[#1D56D8] bg-[#1D56D8] text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-[#0A3622] bg-[#0A3622] text-white shadow-xs"
+                : "border-emerald-200/80 bg-white text-slate-700 hover:bg-emerald-50"
             }`}
           >
             {g === "ALL" ? "All Grades" : g}
           </button>
         ))}
-        <span className="mx-1 text-slate-300">|</span>
+        <span className="mx-0.5 hidden text-slate-300 sm:inline">|</span>
         {(
           [
             ["ALL", "All Statuses"],
@@ -270,10 +290,10 @@ export function ListingsView() {
             key={val}
             type="button"
             onClick={() => setStatusFilter(val)}
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+            className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
               statusFilter === val
-                ? "border-[#0F1E36] bg-[#0F1E36] text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "border-[#0A3622] bg-[#0A3622] text-white shadow-xs"
+                : "border-emerald-200/80 bg-white text-slate-700 hover:bg-emerald-50"
             }`}
           >
             {label}

@@ -30,25 +30,31 @@ export function CooperativePoolsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0F1E36]">
-            Cooperative Harvest Pooling & Milk-Run Bundling
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Virtual truckload manifests for smallholder farmers plus 2 km /
-            15-minute neighborhood Aboboyaa & okada delivery bundles.
-          </p>
+      {/* Dark-Emerald Hero Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#072617] via-[#0E3F26] to-[#155E38] p-4 text-white shadow-sm sm:p-6">
+        <div className="relative z-10 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-2">
+              <Truck className="h-5 w-5 text-[#6EE755]" />
+              <h2 className="text-base font-extrabold leading-tight sm:text-lg">
+                Cooperative Harvest Pooling &amp; Milk-Run Bundling
+              </h2>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-emerald-100/90 sm:text-xs">
+              Virtual truckload manifests for smallholder farmers plus 2 km /
+              15-minute neighborhood Aboboyaa &amp; okada delivery bundles.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowForm((v) => !v)}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#16A34A] px-4 py-2 text-xs font-extrabold text-white shadow-sm ring-1 ring-white/25 hover:bg-[#15803D]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create Pool
+            </button>
+          </div>
+          <WoodenCrateArtwork className="hidden h-20 w-24 shrink-0 sm:block" />
         </div>
-
-        <button
-          type="button"
-          onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D56D8] px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Create Pool
-        </button>
       </div>
 
       {showForm && (
@@ -200,17 +206,15 @@ export function CooperativePoolsView() {
               <div className="mt-3">
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="inline-flex items-center gap-1 text-slate-700">
-                    <Users className="h-3.5 w-3.5 text-slate-500" />
+                    <Users className="h-3.5 w-3.5 text-[#15803D]" />
                     {pool.cratesFilled} / {pool.cratesTarget} Crates (
                     {pool.contributorCount} farmers)
                   </span>
-                  <span className="font-bold text-[#1D56D8]">{pct}%</span>
+                  <span className="font-extrabold text-[#15803D]">{pct}%</span>
                 </div>
                 <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full transition-all ${
-                      isFull ? "bg-[#059669]" : "bg-[#1D56D8]"
-                    }`}
+                    className="h-full rounded-full bg-[#16A34A] transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -218,7 +222,7 @@ export function CooperativePoolsView() {
 
               <div className="mt-4">
                 {isFull ? (
-                  <div className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-2 text-xs font-bold text-emerald-700">
+                  <div className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-emerald-50 py-2 text-xs font-bold text-emerald-700">
                     <CheckCircle2 className="h-4 w-4" />
                     Manifest Full · Ready to Dispatch
                   </div>
@@ -227,14 +231,14 @@ export function CooperativePoolsView() {
                     <button
                       type="button"
                       onClick={() => joinPool(pool.id, 2)}
-                      className="flex-1 rounded-lg bg-[#1D56D8] px-3 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                      className="flex-1 rounded-full bg-[#0A3622] px-3 py-2 text-xs font-bold text-white hover:bg-[#072617]"
                     >
                       +2 Crates
                     </button>
                     <button
                       type="button"
                       onClick={() => joinPool(pool.id, 4)}
-                      className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-[#1D56D8] hover:bg-blue-100"
+                      className="flex-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#15803D] hover:bg-emerald-100"
                     >
                       +4 Crates
                     </button>
