@@ -146,7 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col overflow-y-auto overscroll-contain bg-[#0F1E36] pb-[max(1rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] text-white">
+    <div className="flex h-full flex-col overflow-y-auto overscroll-contain bg-[#071D14] pb-[max(1rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] text-white">
       {/* Brand Lockup */}
       <div className="flex items-center justify-between px-5 pt-5 pb-4">
         <button
@@ -168,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-300 hover:bg-white/10 lg:hidden"
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-emerald-200 hover:bg-white/10 lg:hidden"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />
@@ -176,18 +176,30 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Role Persona Card */}
-      <div className="mx-3 mb-3 rounded-xl bg-white/8 px-3 py-2.5 border border-white/10">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          {state.currentUser ? "Registered Account" : "Preview Persona"}
-        </p>
-        <p className="truncate text-xs font-bold text-white">
-          {state.currentUser ? state.currentUser.fullName : meta.persona}
-        </p>
-        {state.currentUser && (
-          <p className="truncate text-[10px] text-emerald-300">
-            {state.currentUser.region} &bull; {state.currentUser.ghanaPostGps}
-          </p>
-        )}
+      <div className="mx-3 mb-3 rounded-2xl border border-emerald-500/20 bg-white/8 px-3.5 py-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#15803D] text-sm font-extrabold text-white shadow-sm">
+            {(state.currentUser?.fullName ?? meta.persona).charAt(0)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-extrabold text-white">
+              {state.currentUser ? state.currentUser.fullName : meta.persona}
+            </p>
+            {state.currentUser ? (
+              <p className="truncate text-[10px] text-emerald-200/80">
+                {state.currentUser.region} &bull; {state.currentUser.ghanaPostGps}
+              </p>
+            ) : (
+              <p className="truncate text-[10px] text-emerald-200/80">
+                Preview Persona
+              </p>
+            )}
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#16A34A]/25 px-2 py-0.5 text-[9px] font-bold text-[#6EE755]">
+              <CheckCircle2 className="h-2.5 w-2.5" />
+              Verified
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Primary Nav (tailored per role!) */}
@@ -199,16 +211,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={id}
               type="button"
               onClick={() => handleNav(id)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                 isActive
-                  ? `${meta.activePill} shadow-sm`
-                  : "text-slate-200 hover:bg-white/10 hover:text-white"
+                  ? "bg-gradient-to-r from-[#16A34A] to-[#059669] text-white shadow-sm"
+                  : "text-emerald-100/85 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" />
               <span className="truncate">{label}</span>
               {id === "listings" && kpis.rescueTierCount > 0 && (
-                <span className="ml-auto rounded-full bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+                <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
                   {kpis.rescueTierCount}
                 </span>
               )}
@@ -226,13 +238,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               setMobileMenuOpen(false);
               logoutAccount();
             }}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/15"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-bold text-emerald-100 hover:bg-white/15"
           >
-            <LogOut className="h-4 w-4 text-slate-300" />
+            <LogOut className="h-4 w-4 text-emerald-300" />
             <span>Log Out</span>
           </button>
         )}
-        <div className="rounded-xl border border-[#10B981]/80 bg-[#0A1628] p-3.5">
+        <div className="rounded-xl border border-[#10B981]/60 bg-[#05150E] p-3.5">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#10B981]/15 text-[#34D399]">
               <Leaf className="h-4 w-4" />
@@ -241,7 +253,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="whitespace-pre-line text-xs font-semibold leading-snug text-emerald-100">
                 {meta.motto}
               </p>
-              <p className="mt-1 text-[10px] text-slate-400">
+              <p className="mt-1 text-[10px] text-emerald-300/60">
                 Earth Prize 2027 Pilot
               </p>
             </div>
@@ -280,7 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex min-h-screen min-h-[100dvh] min-w-0 flex-1 flex-col">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 border-b border-slate-200 bg-[#F8FAFC]/95 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-sm sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-2 bg-gradient-to-r from-[#072617] via-[#0B3621] to-[#0E4429] px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-white shadow-sm sm:gap-3 sm:px-6">
           {/* Left: Brand Title & Mobile Hamburger */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
@@ -289,18 +301,18 @@ export function AppShell({ children }: { children: ReactNode }) {
                 setNotifOpen(false);
                 setMobileMenuOpen(true);
               }}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 lg:hidden"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <TwinLeafLogo className="hidden h-8 w-8 shrink-0 sm:block" />
+            <TwinLeafLogo className="h-8 w-8 shrink-0" />
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-extrabold tracking-tight text-[#0F1E36] sm:text-lg leading-tight">
+              <h1 className="truncate text-sm font-extrabold tracking-tight text-white sm:text-lg leading-tight">
                 AGRIDEV
               </h1>
-              <p className="hidden truncate text-[11px] font-medium text-slate-500 sm:block">
-                Farm &bull; Trade &bull; Deliver &bull; Sustain
+              <p className="truncate text-[10px] font-medium text-emerald-200/85 sm:text-[11px]">
+                Grow &bull; Trade &bull; Thrive
               </p>
             </div>
           </div>
@@ -312,8 +324,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             title="Inspect offline sync queue, conflicts & network state"
             className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all sm:gap-2 sm:px-3.5 ${
               state.isOfflineMode
-                ? "border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-200/70"
-                : "border-emerald-200 bg-[#DCFCE7] text-[#15803D] hover:bg-emerald-200/70"
+                ? "border-amber-300/40 bg-amber-400/20 text-amber-200 hover:bg-amber-400/30"
+                : "border-emerald-400/30 bg-[#16A34A]/25 text-emerald-100 hover:bg-[#16A34A]/35"
             }`}
           >
             {state.isOfflineMode ? (
@@ -322,7 +334,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="hidden sm:inline">Offline Queue Active</span>
                 <span className="sm:hidden">Offline</span>
                 {state.offlineQueue.length > 0 && (
-                  <span className="rounded-full bg-amber-600 px-1.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-slate-950">
                     {state.offlineQueue.length}
                   </span>
                 )}
@@ -330,17 +342,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ADE80] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22C55E]" />
                 </span>
-                <Wifi className="h-3.5 w-3.5" />
+                <Wifi className="h-3.5 w-3.5 text-[#4ADE80]" />
                 <span className="hidden sm:inline">System Online</span>
                 <span className="sm:hidden">Online</span>
               </>
             )}
           </button>
 
-          {/* Right: Login/Register + Notifications Bell + Non-Privileged Profile Role Switcher */}
+          {/* Right: Login/Register + Notifications Bell + Locked Role Badge */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {state.currentUser ? (
               <button
@@ -348,7 +360,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={logoutAccount}
                 title={`Signed in as ${state.currentUser.fullName} — click to log out`}
                 aria-label="Log out"
-                className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:inline-flex"
+                className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/20 sm:inline-flex"
               >
                 <LogOut className="h-3.5 w-3.5 shrink-0" />
                 <span>Logout</span>
@@ -358,15 +370,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setAuthModalMode("login")}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/20"
                 >
-                  <LogIn className="h-3.5 w-3.5 text-[#1D56D8]" />
+                  <LogIn className="h-3.5 w-3.5 text-emerald-300" />
                   <span className="hidden sm:inline">Login</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setAuthModalMode("register")}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#059669] px-2.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#16A34A] px-2.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#15803D]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   <span>Register</span>
@@ -380,19 +392,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => {
                   setNotifOpen((v) => !v);
                 }}
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 sm:h-9 sm:w-9"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20 sm:h-9 sm:w-9"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
                 {kpis.unreadNotifications > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-xs">
                     {kpis.unreadNotifications}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 z-40 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                <div className="absolute right-0 mt-2 z-40 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-xl">
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">
                     <span className="text-xs font-bold text-slate-900">
                       Live Alerts ({state.notifications.length})
@@ -403,7 +415,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         markNotificationsRead();
                         setNotifOpen(false);
                       }}
-                      className="text-[11px] font-semibold text-[#1D56D8] hover:underline"
+                      className="text-[11px] font-semibold text-[#15803D] hover:underline"
                     >
                       Mark all read
                     </button>
@@ -435,19 +447,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               )}
             </div>
 
-            {/* Static Non-Clickable Locked Role Badge (No role switching allowed) */}
+            {/* Static Non-Clickable Locked Role Badge */}
             <div
               aria-label={`Locked role: ${meta.label}`}
               title={`Account role is locked to ${meta.label}`}
-              className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-2.5 text-xs font-bold text-slate-800 shadow-xs sm:gap-2 sm:pr-3"
+              className="inline-flex cursor-default select-none items-center gap-1.5 rounded-full border border-emerald-400/30 bg-[#16A34A]/25 py-1 pl-1 pr-2 text-xs font-bold text-white shadow-xs sm:gap-2 sm:pr-3"
             >
               <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${meta.badgeBg}`}
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#22C55E] to-[#15803D] text-white"
               >
                 <RoleIcon className="h-3.5 w-3.5" />
               </span>
               <span className="hidden sm:inline">{meta.label}</span>
-              <Lock className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+              <Lock className="hidden h-3 w-3 shrink-0 text-emerald-200/80 sm:inline" aria-hidden="true" />
             </div>
           </div>
         </header>
@@ -461,7 +473,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation Bar (< lg) */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-emerald-900/60 bg-[#072617]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(7,38,23,0.35)] backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-stretch justify-around px-1">
           {meta.nav.slice(0, 4).map(({ id, mobileLabel, icon: Icon }) => {
@@ -473,20 +485,22 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => handleNav(id)}
                 className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold transition-colors ${
                   isActive
-                    ? "text-[#059669]"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "text-[#6EE755]"
+                    : "text-emerald-100/75 hover:text-white"
                 }`}
               >
                 <span
-                  className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                    isActive ? "bg-emerald-100 text-[#059669]" : ""
+                  className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                    isActive
+                      ? "bg-[#16A34A]/35 text-[#6EE755] ring-1 ring-[#4ADE80]/30"
+                      : ""
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="max-w-full truncate">{mobileLabel}</span>
                 {id === "listings" && kpis.rescueTierCount > 0 && (
-                  <span className="absolute right-2 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white">
+                  <span className="absolute right-2 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-extrabold text-white">
                     {kpis.rescueTierCount}
                   </span>
                 )}
@@ -500,10 +514,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 setNotifOpen(false);
                 setMobileMenuOpen(true);
               }}
-              className="flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold text-slate-500 hover:text-slate-800"
+              className="flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold text-emerald-100/75 hover:text-white"
               aria-label="More sections"
             >
-              <span className="flex h-7 w-11 items-center justify-center rounded-full">
+              <span className="flex h-7 w-12 items-center justify-center rounded-full">
                 <Menu className="h-[18px] w-[18px]" />
               </span>
               <span>More</span>

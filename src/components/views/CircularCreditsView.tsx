@@ -176,14 +176,14 @@ export function CircularCreditsView() {
         </div>
 
         {/* Redeemable Input Rewards */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 lg:col-span-6">
           <div className="flex items-center gap-2">
             <Gift className="h-5 w-5 text-amber-600" />
             <h3 className="text-sm font-extrabold text-[#0F1E36]">
-              Redeem Verified Credits for Farm & Post-Harvest Inputs
+              Redeem Verified Credits for Farm &amp; Post-Harvest Inputs
             </h3>
           </div>
-          <div className="mt-3 space-y-2.5">
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {[
               {
                 title: "2x Subsidized Ventilated Plastic Crates",
@@ -203,25 +203,38 @@ export function CircularCreditsView() {
             ].map((reward) => (
               <div
                 key={reward.title}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"
+                className="flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5"
               >
                 <div>
                   <p className="text-xs font-extrabold text-slate-900">
                     {reward.title}
                   </p>
-                  <p className="text-[11px] text-slate-500">{reward.desc}</p>
+                  <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                    {reward.desc}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    redeemCircularCredits(reward.pts, `Redeemed: ${reward.title}`)
-                  }
-                  className="shrink-0 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
-                >
-                  {reward.pts} pts
-                </button>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      redeemCircularCredits(reward.pts, `Redeemed: ${reward.title}`)
+                    }
+                    className="rounded-full border border-amber-300 bg-amber-100/80 px-3 py-1 text-xs font-extrabold text-amber-900 hover:bg-amber-200"
+                  >
+                    {reward.pts} pts
+                  </button>
+                </div>
               </div>
             ))}
+          </div>
+          <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" />
+            <div>
+              <p className="font-extrabold text-[#0F172A]">Earn More Points</p>
+              <p className="text-[11px] text-slate-600">
+                Divert bruised Grade-C lots or reserve return backhauls to earn +50 pts.
+              </p>
+            </div>
           </div>
         </div>
       </div>
