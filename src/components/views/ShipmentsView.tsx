@@ -15,6 +15,8 @@ import {
   KeyRound,
   Bike,
   AlertTriangle,
+  Lock,
+  Search,
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { LiveShipmentMap } from "@/components/LiveShipmentMap";
@@ -27,8 +29,10 @@ import type { TransportMode } from "@/types/agridev";
 
 export function ShipmentsView() {
   const {
-    state,
+    userShipments,
     setSelectedMode,
+    setSelectedShipmentId,
+    trackAssignedShipment,
     activeShipment,
     submitUssdCheckIn,
     createShipment,
@@ -37,6 +41,12 @@ export function ShipmentsView() {
     toggleExportDoc,
     verifyDoorstepOtp,
   } = useAgriDev();
+
+  const [trackCodeInput, setTrackCodeInput] = useState("");
+  const [trackLookupMsg, setTrackLookupMsg] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   // USSD Dialer Simulator state
   const [ussdCode, setUssdCode] = useState("*713*AG-482*NKW#");
@@ -118,27 +128,72 @@ export function ShipmentsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0F1E36]">
-            Multi-Modal Global Doorstep Tracker (Road, Sea & Air)
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Live street/satellite corridors, mid-transit diversion calculator,
-            two-party custody scans, export milestones, doorstep OTP, and USSD
-            (*713#) check-ins.
-          </p>
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-extrabold text-[#0F1E36]">
+                Assigned Delivery Tracker
+              </h2>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                <Lock className="h-3 w-3" />
+                Assigned to You Only ({userShipments.length})
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              You can only track deliveries assigned to your account. Other users&apos; shipments remain private and blocked.
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setTrackLookupMsg(trackAssignedShipment(trackCodeInput));
+            }}
+            className="flex w-full items-center gap-1.5 sm:w-auto"
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:w-48">
+              <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <input
+                value={trackCodeInput}
+                onChange={(e) => setTrackCodeInput(e.target.value)}
+                placeholder="Track code (e.g. #AG-482)"
+                className="min-w-0 flex-1 bg-transparent font-mono text-xs outline-none placeholder:font-sans"
+              />
+            </div>
+            <button
+              type="submit"
+              className="shrink-0 rounded-xl bg-[#1D56D8] px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
+            >
+              Track
+            </button>
+          </form>
         </div>
 
-        <div className="flex items-center gap-2">
-          {state.shipments.slice(0, 3).map((s) => {
+        {trackLookupMsg && (
+          <p
+            className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+              trackLookupMsg.ok
+                ? "bg-emerald-50 text-emerald-800"
+                : "bg-rose-50 text-rose-700"
+            }`}
+          >
+            {trackLookupMsg.message}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {userShipments.map((s) => {
             const Icon = s.mode === "Sea" ? Ship : s.mode === "Air" ? Plane : Truck;
             const active = s.id === activeShipment.id;
             return (
               <button
                 key={s.id}
                 type="button"
-                onClick={() => setSelectedMode(s.mode)}
+                onClick={() => {
+                  setSelectedShipmentId(s.id);
+                  setSelectedMode(s.mode);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${
                   active
                     ? "border-[#1D56D8] bg-[#1D56D8] text-white"
@@ -147,6 +202,9 @@ export function ShipmentsView() {
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{s.trackingCode}</span>
+                <span className={`text-[10px] ${active ? "text-blue-100" : "text-slate-400"}`}>
+                  ({s.mode})
+                </span>
               </button>
             );
           })}

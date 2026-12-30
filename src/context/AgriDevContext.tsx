@@ -59,6 +59,9 @@ interface AgriDevContextValue {
   setActiveSection: (section: NavSection) => void;
   selectedMode: TransportMode;
   setSelectedMode: (mode: TransportMode) => void;
+  selectedShipmentId: string | null;
+  setSelectedShipmentId: (id: string | null) => void;
+  trackAssignedShipment: (trackingCode: string) => { ok: boolean; message: string };
   userShipments: Shipment[];
   availableDriverDeliveries: Shipment[];
   activeShipment: Shipment | null;
@@ -189,6 +192,7 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [activeSection, setActiveSection] = useState<NavSection>("dashboard");
   const [selectedMode, setSelectedMode] = useState<TransportMode>("Road");
+  const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
   const [offlineDrawerOpen, setOfflineDrawerOpen] = useState(false);
@@ -1790,17 +1794,52 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
         ),
       }));
       setSelectedMode(delivery.mode);
+      setSelectedShipmentId(delivery.id);
       pushToast(`Delivery ${delivery.trackingCode} accepted`, "emerald", `${delivery.originName} → ${delivery.destinationName}`);
     },
     [pushToast, queueIfOffline, state.currentUser, state.shipments]
   );
 
+  const trackAssignedShipment = useCallback(
+    (trackingCode: string): { ok: boolean; message: string } => {
+      const cleaned = trackingCode.trim().toUpperCase();
+      if (!cleaned) {
+        return { ok: false, message: "Enter a tracking code (e.g. #AG-482)." };
+      }
+      const normalized = cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
+      const found = state.shipments.find(
+        (s) => s.trackingCode.toUpperCase() === normalized
+      );
+      if (!found) {
+        return { ok: false, message: `Delivery ${normalized} was not found.` };
+      }
+      if (!isUserPartyToShipment(found, state.currentUser)) {
+        return {
+          ok: false,
+          message: `Access denied: ${normalized} is not assigned to your account.`,
+        };
+      }
+      setSelectedShipmentId(found.id);
+      setSelectedMode(found.mode);
+      pushToast(`Tracking ${found.trackingCode}`, "emerald", `${found.originName} → ${found.destinationName}`);
+      return {
+        ok: true,
+        message: `Now tracking ${found.trackingCode} (${found.originName} → ${found.destinationName}).`,
+      };
+    },
+    [pushToast, state.currentUser, state.shipments]
+  );
+
   const activeShipment = useMemo<Shipment | null>(() => {
     if (userShipments.length === 0) return null;
+    if (selectedShipmentId) {
+      const byId = userShipments.find((s) => s.id === selectedShipmentId);
+      if (byId) return byId;
+    }
     return (
       userShipments.find((s) => s.mode === selectedMode) || userShipments[0]
     );
-  }, [userShipments, selectedMode]);
+  }, [userShipments, selectedMode, selectedShipmentId]);
 
   const kpis = useMemo(() => {
     const activeListings = state.listings.filter(
@@ -1872,6 +1911,9 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       setActiveSection: setSafeActiveSection,
       selectedMode,
       setSelectedMode,
+      selectedShipmentId,
+      setSelectedShipmentId,
+      trackAssignedShipment,
       userShipments,
       availableDriverDeliveries,
       activeShipment,
@@ -1927,6 +1969,8 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       activeSection,
       setSafeActiveSection,
       selectedMode,
+      selectedShipmentId,
+      trackAssignedShipment,
       userShipments,
       availableDriverDeliveries,
       activeShipment,
