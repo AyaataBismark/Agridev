@@ -61,8 +61,8 @@ export function LiveShipmentMap({
 }) {
   const {
     state,
-    selectedMode,
     setSelectedMode,
+    setSelectedShipmentId,
     userShipments,
     activeShipment,
     midRouteDivertShipment,
@@ -129,16 +129,19 @@ export function LiveShipmentMap({
           </div>
         </div>
 
-        {/* Mode Selector (only modes with deliveries owned by this user) */}
-        <div className="flex items-center gap-1 rounded-xl bg-blue-900/35 p-1">
-          {ownedModes.map((mode) => {
-            const Icon = mode === "Sea" ? Ship : mode === "Air" ? Plane : Truck;
-            const active = shipment.mode === mode;
+        {/* Assigned Delivery Switcher (strictly scoped to userShipments) */}
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-blue-900/35 p-1">
+          {userShipments.map((s) => {
+            const Icon = s.mode === "Sea" ? Ship : s.mode === "Air" ? Plane : Truck;
+            const active = shipment.id === s.id;
             return (
               <button
-                key={mode}
+                key={s.id}
                 type="button"
-                onClick={() => setSelectedMode(mode)}
+                onClick={() => {
+                  setSelectedShipmentId(s.id);
+                  setSelectedMode(s.mode);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                   active
                     ? "bg-white text-[#1D56D8] shadow-xs"
@@ -146,7 +149,7 @@ export function LiveShipmentMap({
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
-                <span>{mode}</span>
+                <span>{userShipments.length > ownedModes.length ? s.trackingCode : s.mode}</span>
               </button>
             );
           })}
@@ -157,7 +160,7 @@ export function LiveShipmentMap({
       <RealisticLeafletMap
         compact={compact}
         shipment={shipment}
-        mode={selectedMode}
+        mode={shipment.mode}
       />
 
       {/* Live Ownership-Scoped Presence Strip */}
