@@ -25,6 +25,7 @@ import {
   calculateDiversionDecision,
   compareDoorToDoorModes,
 } from "@/lib/advancedEngine";
+import { AGRI_PHOTOS } from "@/lib/agriPhotos";
 import type { TransportMode } from "@/types/agridev";
 
 export function ShipmentsView() {
@@ -128,86 +129,96 @@ export function ShipmentsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-extrabold text-[#0F1E36]">
-                Assigned Delivery Tracker
-              </h2>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                <Lock className="h-3 w-3" />
-                Assigned to You Only ({userShipments.length})
-              </span>
+      {/* Dark-Emerald Hero & Assigned Delivery Tracker */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#071B20] via-[#047A43] to-[#079B50] p-4 text-white shadow-sm sm:p-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[40%] bg-cover bg-center opacity-40 sm:w-[34%]"
+          style={{ backgroundImage: `url('${AGRI_PHOTOS.harvestTruckBanner}')` }}
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[42%] bg-gradient-to-r from-[#047A43] via-[#047A43]/60 to-transparent sm:w-[36%]" />
+
+        <div className="relative z-10 flex flex-col gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-extrabold tracking-tight text-white">
+                  Assigned Delivery Tracker
+                </h2>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#16C76A]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#A3E635] ring-1 ring-[#16C76A]/40">
+                  <Lock className="h-3 w-3" />
+                  Assigned to You Only ({userShipments.length})
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-emerald-100/90">
+                You can only track deliveries assigned to your account. Other users&apos; shipments remain private and blocked.
+              </p>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              You can only track deliveries assigned to your account. Other users&apos; shipments remain private and blocked.
-            </p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setTrackLookupMsg(trackAssignedShipment(trackCodeInput));
+              }}
+              className="flex w-full items-center gap-1.5 sm:w-auto"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-white/20 bg-white/95 px-3 py-1.5 text-[#17251E] sm:w-52">
+                <Search className="h-3.5 w-3.5 shrink-0 text-[#718078]" />
+                <input
+                  value={trackCodeInput}
+                  onChange={(e) => setTrackCodeInput(e.target.value)}
+                  placeholder="Track code (e.g. #AG-482)"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-xs outline-none placeholder:font-sans"
+                />
+              </div>
+              <button
+                type="submit"
+                className="shrink-0 rounded-full bg-[#16C76A] px-4 py-1.5 text-xs font-extrabold text-[#071B20] shadow-xs hover:bg-[#A3E635]"
+              >
+                Track
+              </button>
+            </form>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setTrackLookupMsg(trackAssignedShipment(trackCodeInput));
-            }}
-            className="flex w-full items-center gap-1.5 sm:w-auto"
-          >
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:w-48">
-              <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <input
-                value={trackCodeInput}
-                onChange={(e) => setTrackCodeInput(e.target.value)}
-                placeholder="Track code (e.g. #AG-482)"
-                className="min-w-0 flex-1 bg-transparent font-mono text-xs outline-none placeholder:font-sans"
-              />
-            </div>
-            <button
-              type="submit"
-              className="shrink-0 rounded-xl bg-[#1D56D8] px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700"
+          {trackLookupMsg && (
+            <p
+              className={`rounded-xl px-3 py-2 text-xs font-semibold ${
+                trackLookupMsg.ok
+                  ? "bg-emerald-950/60 text-[#A3E635]"
+                  : "bg-rose-950/70 text-rose-200"
+              }`}
             >
-              Track
-            </button>
-          </form>
-        </div>
+              {trackLookupMsg.message}
+            </p>
+          )}
 
-        {trackLookupMsg && (
-          <p
-            className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-              trackLookupMsg.ok
-                ? "bg-emerald-50 text-emerald-800"
-                : "bg-rose-50 text-rose-700"
-            }`}
-          >
-            {trackLookupMsg.message}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          {userShipments.map((s) => {
-            const Icon = s.mode === "Sea" ? Ship : s.mode === "Air" ? Plane : Truck;
-            const active = s.id === activeShipment.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setSelectedShipmentId(s.id);
-                  setSelectedMode(s.mode);
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold ${
-                  active
-                    ? "border-[#1D56D8] bg-[#1D56D8] text-white"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{s.trackingCode}</span>
-                <span className={`text-[10px] ${active ? "text-blue-100" : "text-slate-400"}`}>
-                  ({s.mode})
-                </span>
-              </button>
-            );
-          })}
+          <div className="flex flex-wrap items-center gap-2">
+            {userShipments.map((s) => {
+              const Icon = s.mode === "Sea" ? Ship : s.mode === "Air" ? Plane : Truck;
+              const active = s.id === activeShipment.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedShipmentId(s.id);
+                    setSelectedMode(s.mode);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-all ${
+                    active
+                      ? "border-[#A3E635] bg-white text-[#047A43] shadow-xs"
+                      : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{s.trackingCode}</span>
+                  <span className={`text-[10px] ${active ? "text-[#718078]" : "text-emerald-100/80"}`}>
+                    ({s.mode})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { TwinLeafLogo } from "@/components/Artwork";
+import { AGRI_PHOTOS } from "@/lib/agriPhotos";
 import type { UserRole } from "@/types/agridev";
 
 const ROLE_CARDS: {
@@ -104,49 +105,64 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
     <div
       className={
         asGate
-          ? "flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-[#0F1E36] via-[#132A4F] to-[#1D56D8] p-3 sm:p-4"
+          ? "relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-gradient-to-br from-[#071B20] via-[#047A43] to-[#079B50] p-3 sm:p-4"
           : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       }
     >
+      {asGate && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20 mix-blend-luminosity"
+          style={{ backgroundImage: `url('${AGRI_PHOTOS.farmFieldBanner}')` }}
+        />
+      )}
       {!asGate && (
         <div
-          className="fixed inset-0 bg-slate-900/55 backdrop-blur-xs"
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
           onClick={() => setAuthModalMode("closed")}
         />
       )}
 
-      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between bg-[#0F1E36] px-5 py-4 text-white">
-          <div className="flex items-center gap-2.5">
-            <TwinLeafLogo className="h-8 w-8" />
-            <div>
-              <h2 className="text-sm font-extrabold tracking-tight">
-                {asGate
-                  ? "Sign In or Register to Enter AGRIDEV"
-                  : isRegister
-                    ? "Create AGRIDEV Account"
-                    : "Sign In to AGRIDEV"}
-              </h2>
-              <p className="text-[11px] text-slate-300">
-                Farm &bull; Trade &bull; Deliver &bull; Sustain
-              </p>
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white shadow-2xl">
+        {/* Photographic Emerald Header */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#071B20] via-[#047A43] to-[#079B50] px-5 py-4 text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-cover bg-top opacity-45"
+            style={{ backgroundImage: `url('${AGRI_PHOTOS.farmerHero}')` }}
+          />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-gradient-to-r from-[#047A43] via-[#047A43]/60 to-transparent" />
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <TwinLeafLogo className="h-9 w-9 shrink-0" />
+              <div>
+                <h2 className="text-sm font-extrabold tracking-tight">
+                  {asGate
+                    ? "Sign In or Register to AGRIDEV"
+                    : isRegister
+                      ? "Create AGRIDEV Account"
+                      : "Sign In to AGRIDEV"}
+                </h2>
+                <p className="text-[11px] text-emerald-100/90">
+                  Grow &bull; Trade &bull; Deliver &bull; Thrive
+                </p>
+              </div>
             </div>
+            {!asGate && (
+              <button
+                type="button"
+                onClick={() => setAuthModalMode("closed")}
+                className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/15"
+                aria-label="Close auth modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          {!asGate && (
-            <button
-              type="button"
-              onClick={() => setAuthModalMode("closed")}
-              className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
-              aria-label="Close auth modal"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
         </div>
 
         {/* Mode Tabs */}
-        <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5">
+        <div className="grid grid-cols-2 border-b border-[#E2EAE5] bg-[#F3F7F5] p-1.5">
           <button
             type="button"
             onClick={() => {
@@ -154,10 +170,10 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
               else setAuthModalMode("register");
               setError(null);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition-all ${
               isRegister
-                ? "bg-[#1D56D8] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-gradient-to-r from-[#047A43] to-[#079B50] text-white shadow-xs"
+                : "text-[#718078] hover:text-[#17251E]"
             }`}
           >
             <UserPlus className="h-3.5 w-3.5" />
@@ -170,10 +186,10 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
               else setAuthModalMode("login");
               setError(null);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition-all ${
               !isRegister
-                ? "bg-[#1D56D8] text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-gradient-to-r from-[#047A43] to-[#079B50] text-white shadow-xs"
+                : "text-[#718078] hover:text-[#17251E]"
             }`}
           >
             <LogIn className="h-3.5 w-3.5" />
@@ -323,7 +339,7 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1D56D8] py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-blue-700"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#047A43] to-[#079B50] py-2.5 text-xs font-extrabold text-white shadow-sm hover:from-[#036135] hover:to-[#047A43]"
                 >
                   <LogIn className="h-4 w-4" />
                   Sign In
