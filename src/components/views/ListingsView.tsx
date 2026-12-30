@@ -20,6 +20,7 @@ import {
 } from "@/lib/fao";
 import { matchFlashBids } from "@/lib/advancedEngine";
 import { CropMiniBadge } from "@/components/Artwork";
+import { getCropPhoto } from "@/lib/agriPhotos";
 import type { CropKey, ProduceGrade } from "@/types/agridev";
 
 export function ListingsView() {
@@ -344,12 +345,24 @@ export function ListingsView() {
                       {item.grade}
                     </span>
                   </div>
-                  <h3 className="mt-2 text-sm font-extrabold text-slate-900">
-                    {item.cropName}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {item.marketLocation} &bull; {item.farmerName}
-                  </p>
+                  <div className="mt-2.5 flex items-center gap-3">
+                    <div
+                      role="img"
+                      aria-label={item.cropName}
+                      className="h-16 w-20 shrink-0 rounded-xl bg-slate-100 bg-cover bg-center shadow-xs"
+                      style={{
+                        backgroundImage: `url('${getCropPhoto(item.cropKey, item.imageUrl)}')`,
+                      }}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate text-sm font-extrabold text-[#17251E]">
+                        {item.cropName}
+                      </h3>
+                      <p className="truncate text-xs text-[#718078]">
+                        {item.marketLocation} &bull; {item.farmerName}
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
                 <button

@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f1f5f9;
-  --foreground: #0f172a;
+  --background: #f3f7f5;
+  --foreground: #17251e;
+  --agri-emerald-deep: #047a43;
+  --agri-emerald: #079b50;
+  --agri-emerald-bright: #16c76a;
+  --agri-lime: #a3e635;
+  --agri-nav-dark: #071b20;
+  --agri-border: #e2eae5;
+  --agri-muted: #718078;
 }
 
 @theme inline {

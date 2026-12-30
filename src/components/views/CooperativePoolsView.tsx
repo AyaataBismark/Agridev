@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Users, Plus, Truck, Bike, CheckCircle2, X } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
-import { WoodenCrateArtwork } from "@/components/Artwork";
+import { AGRI_PHOTOS, CROP_PHOTOS } from "@/lib/agriPhotos";
 
 export function CooperativePoolsView() {
   const { state, joinPool, createPool } = useAgriDev();
@@ -53,7 +53,12 @@ export function CooperativePoolsView() {
               Create Pool
             </button>
           </div>
-          <WoodenCrateArtwork className="hidden h-20 w-24 shrink-0 sm:block" />
+          <div
+            role="img"
+            aria-label="Agricultural collection truck"
+            className="hidden h-24 w-36 shrink-0 rounded-2xl bg-cover bg-center shadow-md ring-1 ring-white/20 sm:block"
+            style={{ backgroundImage: `url('${AGRI_PHOTOS.harvestTruckBanner}')` }}
+          />
         </div>
       </div>
 
@@ -189,7 +194,20 @@ export function CooperativePoolsView() {
                   </h3>
                   <p className="text-xs text-slate-500">{pool.corridor}</p>
                 </div>
-                <WoodenCrateArtwork className="h-14 w-16 shrink-0" />
+                <div
+                  role="img"
+                  aria-label={pool.cropName}
+                  className="h-14 w-16 shrink-0 rounded-xl bg-slate-100 bg-cover bg-center shadow-xs"
+                  style={{
+                    backgroundImage: `url('${
+                      pool.cropName.toLowerCase().includes("mango")
+                        ? CROP_PHOTOS.mangoes
+                        : pool.cropName.toLowerCase().includes("plantain")
+                          ? CROP_PHOTOS.plantains
+                          : CROP_PHOTOS.tomatoes
+                    }')`,
+                  }}
+                />
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-2.5 text-[11px]">

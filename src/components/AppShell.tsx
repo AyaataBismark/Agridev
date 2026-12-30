@@ -26,6 +26,8 @@ import {
   LogIn,
   UserPlus,
   LogOut,
+  Settings,
+  HelpCircle,
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { TwinLeafLogo } from "@/components/Artwork";
@@ -135,6 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   } = useAgriDev();
 
   const [notifOpen, setNotifOpen] = useState(false);
+  const [supportModalOpen, setSupportModalOpen] = useState<"closed" | "settings" | "help">("closed");
 
   const lockedRole: UserRole = state.currentUser?.role ?? state.userRole;
   const meta = ROLE_META[lockedRole] ?? ROLE_META.Farmer;
@@ -229,8 +232,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
-      {/* Bottom Motto Card + Mobile Sign Out */}
-      <div className="space-y-2.5 p-4">
+      {/* Bottom Motto Card + Settings/Help + Sign Out */}
+      <div className="space-y-2 p-4">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setSupportModalOpen("settings");
+            }}
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-2.5 py-2 text-xs font-semibold text-emerald-100 hover:bg-white/15"
+          >
+            <Settings className="h-3.5 w-3.5 text-emerald-300" />
+            <span>Settings</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setSupportModalOpen("help");
+            }}
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-2.5 py-2 text-xs font-semibold text-emerald-100 hover:bg-white/15"
+          >
+            <HelpCircle className="h-3.5 w-3.5 text-emerald-300" />
+            <span>Support</span>
+          </button>
+        </div>
         {state.currentUser && (
           <button
             type="button"
@@ -525,6 +552,93 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </div>
       </nav>
+
+      {/* Settings / Help & Support Modal */}
+      {supportModalOpen !== "closed" && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={supportModalOpen === "settings" ? "Account Settings" : "Help & Support"}
+        >
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setSupportModalOpen("closed")}
+          />
+          <div className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-gradient-to-r from-[#071B20] to-[#047A43] px-5 py-4 text-white">
+              <div className="flex items-center gap-2">
+                {supportModalOpen === "settings" ? (
+                  <Settings className="h-5 w-5 text-[#A3E635]" />
+                ) : (
+                  <HelpCircle className="h-5 w-5 text-[#A3E635]" />
+                )}
+                <h3 className="text-sm font-extrabold">
+                  {supportModalOpen === "settings" ? "Account & Display Settings" : "Help & Farmer Support"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupportModalOpen("closed")}
+                className="rounded-lg p-1.5 text-emerald-100 hover:bg-white/15"
+                aria-label="Close modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-3 p-5 text-xs text-[#17251E]">
+              {supportModalOpen === "settings" ? (
+                <>
+                  <div className="rounded-2xl border border-[#E2EAE5] bg-[#F3F7F5] p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#718078]">
+                      Verified Account
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold">
+                      {state.currentUser?.fullName ?? meta.persona}
+                    </p>
+                    <p className="text-[#718078]">
+                      Role: {meta.label} (Locked) &bull; {state.currentUser?.region ?? "Ghana"} &bull; {state.currentUser?.ghanaPostGps ?? "GM-045-8921"}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl border border-[#E2EAE5] p-3.5">
+                    <div>
+                      <p className="font-bold">Offline Sync &amp; Queue</p>
+                      <p className="text-[11px] text-[#718078]">
+                        Inspect queued actions when signal drops
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSupportModalOpen("closed");
+                        setOfflineDrawerOpen(true);
+                      }}
+                      className="rounded-full bg-[#047A43] px-3.5 py-1.5 font-bold text-white hover:bg-[#079B50]"
+                    >
+                      Open Queue
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-[#E2EAE5] bg-[#F3F7F5] p-3.5">
+                    <p className="font-extrabold">24/7 Agronomist &amp; Dispatch Desk</p>
+                    <p className="mt-1 text-[#718078]">
+                      Dial <span className="font-mono font-bold text-[#047A43]">*713#</span> on any feature phone for offline waypoint check-ins, or contact Madina / Tamale Hub support.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#E2EAE5] p-3.5">
+                    <p className="font-extrabold">Rescue-Tier Auto Pricing</p>
+                    <p className="mt-1 text-[#718078]">
+                      Batches crossing 70% elapsed shelf life automatically drop -30% so you recover income before spoilage.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Live Toast Notification */}
       {toast && (

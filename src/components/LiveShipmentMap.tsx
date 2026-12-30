@@ -72,14 +72,14 @@ export function LiveShipmentMap({
 
   if (!shipment) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="flex items-center gap-2.5 bg-[#1D56D8] px-4 py-3 text-white">
+      <div className="overflow-hidden rounded-2xl border border-[#E2EAE5] bg-white shadow-xs">
+        <div className="flex items-center gap-2.5 bg-gradient-to-r from-[#047A43] to-[#079B50] px-4 py-3 text-white">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15">
             <MapPin className="h-4 w-4 text-white" />
           </div>
           <div>
             <h2 className="text-sm font-bold">Standby Location Tracker</h2>
-            <p className="text-[11px] text-blue-100">
+            <p className="text-[11px] text-emerald-100">
               Private — strictly scoped to your account
             </p>
           </div>
@@ -102,9 +102,9 @@ export function LiveShipmentMap({
       shipment.etaHours > shipment.remainingShelfLifeHours * 0.85);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-      {/* Royal Blue Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#1D56D8] px-4 py-3 text-white">
+    <div className="overflow-hidden rounded-2xl border border-[#E2EAE5] bg-white shadow-xs">
+      {/* Emerald Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#071B20] via-[#047A43] to-[#079B50] px-4 py-3 text-white">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15">
             <MapPin className="h-4 w-4 text-white" />
@@ -130,7 +130,7 @@ export function LiveShipmentMap({
         </div>
 
         {/* Assigned Delivery Switcher (strictly scoped to userShipments) */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-blue-900/35 p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-black/25 p-1">
           {userShipments.map((s) => {
             const Icon = s.mode === "Sea" ? Ship : s.mode === "Air" ? Plane : Truck;
             const active = shipment.id === s.id;
@@ -144,8 +144,8 @@ export function LiveShipmentMap({
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                   active
-                    ? "bg-white text-[#1D56D8] shadow-xs"
-                    : "text-blue-100 hover:bg-white/10"
+                    ? "bg-white text-[#047A43] shadow-xs"
+                    : "text-emerald-100 hover:bg-white/10"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -222,16 +222,16 @@ export function LiveShipmentMap({
                 {idx < STAGES.length - 1 && (
                   <div
                     className={`absolute left-1/2 top-3 h-0.5 w-full ${
-                      idx < shipment.stageIndex ? "bg-[#1D56D8]" : "bg-slate-200"
+                      idx < shipment.stageIndex ? "bg-[#079B50]" : "bg-[#E2EAE5]"
                     }`}
                   />
                 )}
                 <div
                   className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
                     done
-                      ? "border-[#1D56D8] bg-[#1D56D8] text-white"
+                      ? "border-[#079B50] bg-[#079B50] text-white"
                       : current
-                        ? "border-[#1D56D8] bg-blue-50 text-[#1D56D8]"
+                        ? "border-[#079B50] bg-emerald-50 text-[#047A43]"
                         : "border-slate-300 bg-white text-slate-400"
                   }`}
                 >

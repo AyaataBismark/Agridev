@@ -15,6 +15,7 @@ import {
 import { useAgriDev } from "@/context/AgriDevContext";
 import { ClimateReceiptCard } from "@/components/DashboardCards";
 import { downloadTextFile } from "@/lib/fao";
+import { AGRI_PHOTOS } from "@/lib/agriPhotos";
 import { FACTOR_VERSION, computeReceiptHashSync } from "@/lib/advancedEngine";
 
 export function ImpactLedgerView() {
@@ -86,50 +87,60 @@ export function ImpactLedgerView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0F1E36]">
-            Environmental Impact & Methane Offset Ledger
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Crop-specific FAO factors tracking food diverted, landfill methane
-            prevented, embodied water saved, and farmer income protected.
-          </p>
-        </div>
+      {/* Dark-Emerald Financial & Climate Hero */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#071B20] via-[#047A43] to-[#079B50] p-4 text-white shadow-sm sm:p-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[38%] bg-cover bg-center opacity-35"
+          style={{ backgroundImage: `url('${AGRI_PHOTOS.farmFieldBanner}')` }}
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[40%] bg-gradient-to-r from-[#047A43] via-[#047A43]/60 to-transparent" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMethodologyOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-[#1D56D8]" />
-            Methodology
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={exportJson}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50"
-          >
-            <FileJson className="h-3.5 w-3.5" />
-            JSON
-          </button>
-          <button
-            type="button"
-            onClick={exportPilotEvidenceBundle}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1E36] px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
-          >
-            <PackageCheck className="h-3.5 w-3.5 text-emerald-400" />
-            Pilot Evidence Bundle
-          </button>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="max-w-xl">
+            <h2 className="text-lg font-extrabold tracking-tight text-white">
+              Income, Receipts &amp; Methane Offset Ledger
+            </h2>
+            <p className="mt-0.5 text-xs text-emerald-100/90">
+              Crop-specific FAO factors tracking food diverted, landfill methane
+              prevented, embodied water saved, and farmer income protected.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMethodologyOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#A3E635]" />
+              Methodology
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#16C76A] px-3 py-1.5 text-xs font-extrabold text-[#071B20] hover:bg-[#A3E635]"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={exportJson}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+            >
+              <FileJson className="h-3.5 w-3.5" />
+              JSON
+            </button>
+            <button
+              type="button"
+              onClick={exportPilotEvidenceBundle}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#071B20] px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20 hover:bg-black/60"
+            >
+              <PackageCheck className="h-3.5 w-3.5 text-[#16C76A]" />
+              Evidence Bundle
+            </button>
+          </div>
         </div>
       </div>
 

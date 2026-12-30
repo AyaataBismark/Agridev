@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { CircularSproutArtwork } from "@/components/Artwork";
+import { AGRI_PHOTOS } from "@/lib/agriPhotos";
 
 export function CircularCreditsView() {
   const {
@@ -189,29 +190,40 @@ export function CircularCreditsView() {
                 title: "2x Subsidized Ventilated Plastic Crates",
                 pts: 50,
                 desc: "Reduces afternoon transit bruising by up to 60%",
+                photo: AGRI_PHOTOS.cratesStack,
               },
               {
                 title: "Solar Micro-Cooling Bay (48h Pass)",
                 pts: 100,
                 desc: "Reserve space at Madina or Tamale solar cold bay",
+                photo: AGRI_PHOTOS.solarCooling,
               },
               {
                 title: "Organic BSF Compost Fertilizer (25 kg)",
                 pts: 150,
                 desc: "Closed-loop soil nutrient return to partner farms",
+                photo: AGRI_PHOTOS.compostSoil,
               },
             ].map((reward) => (
               <div
                 key={reward.title}
-                className="flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5"
+                className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#E2EAE5] bg-[#F3F7F5]/70 p-3.5"
               >
-                <div>
-                  <p className="text-xs font-extrabold text-slate-900">
-                    {reward.title}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                    {reward.desc}
-                  </p>
+                <div className="flex items-start gap-2.5">
+                  <div
+                    role="img"
+                    aria-label={reward.title}
+                    className="h-14 w-16 shrink-0 rounded-xl bg-slate-200 bg-cover bg-center shadow-xs"
+                    style={{ backgroundImage: `url('${reward.photo}')` }}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#17251E]">
+                      {reward.title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[#718078]">
+                      {reward.desc}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex justify-end">
                   <button

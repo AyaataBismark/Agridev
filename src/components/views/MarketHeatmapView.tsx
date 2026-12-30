@@ -6,6 +6,7 @@ import { Volume2, MapPin, AlertTriangle, TrendingUp } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { speakText } from "@/lib/fao";
 import { computeGlutWarning } from "@/lib/advancedEngine";
+import { AGRI_PHOTOS } from "@/lib/agriPhotos";
 
 const MarketHeatmapLeaflet = dynamic(
   () =>
@@ -37,27 +38,37 @@ export function MarketHeatmapView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <div>
-          <h2 className="text-lg font-extrabold text-[#0F1E36]">
-            Regional Market Glut Heatmap & Early-Warning Radar
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Compares incoming crate velocity against rescue clearance velocity
-            to trigger early-warning alerts before afternoon spoilage.
-          </p>
-        </div>
+      {/* Dark-Emerald Market Glut Radar Hero */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#071B20] via-[#047A43] to-[#079B50] p-4 text-white shadow-sm sm:p-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[36%] bg-cover bg-center opacity-35"
+          style={{ backgroundImage: `url('${AGRI_PHOTOS.marketStall}')` }}
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[38%] bg-gradient-to-r from-[#047A43] via-[#047A43]/60 to-transparent" />
 
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold">
-          <span className="inline-flex items-center gap-1.5 text-rose-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> High Glut
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-amber-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> Medium
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Low
-          </span>
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="max-w-xl">
+            <h2 className="text-lg font-extrabold tracking-tight text-white">
+              Regional Market Glut Heatmap &amp; Early-Warning Radar
+            </h2>
+            <p className="mt-0.5 text-xs text-emerald-100/90">
+              Compares incoming crate velocity against rescue clearance velocity
+              to trigger early-warning alerts before afternoon spoilage.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-full border border-white/20 bg-black/25 px-3.5 py-2 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 text-rose-300">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> High Glut
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-amber-300">
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Medium
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#A3E635]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#16C76A]" /> Low
+            </span>
+          </div>
         </div>
       </div>
 
