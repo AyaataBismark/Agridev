@@ -73,10 +73,10 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
 
   const isRegister = asGate ? gateTab === "register" : authModalMode === "register";
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const res = registerAccount({
+    const res = await registerAccount({
       fullName,
       role,
       contact,
@@ -87,10 +87,10 @@ export function AuthModal({ asGate = false }: { asGate?: boolean }) {
     if (!res.ok) setError(res.message);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const res = loginAccount({
+    const res = await loginAccount({
       contact: loginContact,
       password: loginPassword,
     });

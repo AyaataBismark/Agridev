@@ -50,6 +50,10 @@ npm run dev
 
 Open `http://localhost:3000`. The app works **100% locally with zero paid APIs** using seeded data + `localStorage` persistence.
 
+## Current implementation boundary
+
+The demo UI persists normal user state in browser storage. Supabase is wired for the realtime communication channel and the protected admin console, while the normal user-state migration is still a separate deployment step. Passwords created after the security update are stored as browser-side SHA-256 hashes; production accounts should use Supabase Auth before public launch.
+
 ## Optional Supabase PostgreSQL Setup
 
 1. Create a free project at [supabase.com](https://supabase.com).
