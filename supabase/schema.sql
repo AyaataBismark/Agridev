@@ -86,7 +86,7 @@ create table if not exists public.shipment_waypoints (
 create table if not exists public.impact_ledger (
   id uuid primary key default gen_random_uuid(),
   receipt_code text unique not null,
-  event_type text not null check (event_type in ('rescue_deal','mid_route_divert','grade_c_circular','milk_run_bundle')),
+  event_type text not null check (event_type in ('rescue_deal','mid_route_divert','grade_c_circular','milk_run_bundle','flash_bid')),
   listing_id uuid references public.listings(id) on delete set null,
   shipment_id uuid references public.shipments(id) on delete set null,
   crop_name text not null,
@@ -170,6 +170,18 @@ create table if not exists public.admin_audit_log (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.offline_action_log (
+  id uuid primary key default gen_random_uuid(),
+  action_id text not null,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  action_type text not null,
+  summary text not null,
+  action_timestamp text not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  unique (owner_id, action_id)
+);
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -184,6 +196,7 @@ $$;
 
 alter table public.profiles enable row level security;
 alter table public.admin_audit_log enable row level security;
+alter table public.offline_action_log enable row level security;
 alter table public.listings enable row level security;
 alter table public.shipments enable row level security;
 alter table public.shipment_waypoints enable row level security;
@@ -194,8 +207,17 @@ alter table public.backhaul_loads enable row level security;
 
 create policy "profiles_select_self_or_admin" on public.profiles
   for select using (auth.uid() = id or public.is_admin());
+create policy "profiles_insert_self" on public.profiles
+  for insert with check (auth.uid() = id and role <> 'admin');
+create policy "profiles_update_self" on public.profiles
+  for update using (auth.uid() = id and role <> 'admin')
+  with check (auth.uid() = id and role <> 'admin');
 create policy "audit_admin_read_only" on public.admin_audit_log
   for select using (public.is_admin());
+create policy "offline_actions_owner_insert" on public.offline_action_log
+  for insert with check (auth.uid() = owner_id);
+create policy "offline_actions_owner_read" on public.offline_action_log
+  for select using (auth.uid() = owner_id or public.is_admin());
 create policy "listings_select_authenticated" on public.listings
   for select using (auth.role() = 'authenticated');
 create policy "listings_write_admin_only" on public.listings

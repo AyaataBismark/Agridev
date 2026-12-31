@@ -24,7 +24,8 @@ import {
   computeReceiptHashSync,
   type FlashBidOffer,
 } from "@/lib/advancedEngine";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import { hashPassword, verifyPassword } from "@/lib/clientAuth";
 import { publishCommsSignal, subscribeCommsSignals } from "@/lib/commsChannel";
 import {
   DEMO_USER_IDS,
@@ -120,11 +121,11 @@ interface AgriDevContextValue {
     region: string;
     ghanaPostGps: string;
     password: string;
-  }) => { ok: boolean; message: string };
-  loginAccount: (payload: { contact: string; password: string }) => {
+  }) => Promise<{ ok: boolean; message: string }>;
+  loginAccount: (payload: { contact: string; password: string }) => Promise<{
     ok: boolean;
     message: string;
-  };
+  }>;
   loginDemoAccount: (role: UserRole) => void;
   logoutAccount: () => void;
   sendMarketplaceMessage: (payload: {
@@ -348,34 +349,62 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
     [state.currentUser, state.userRole, pushToast]
   );
 
+  const flushOfflineQueue = useCallback(async (queued: OfflineQueuedAction[]) => {
+    if (!queued.length) return;
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      pushToast("Queue retained", "amber", "Connect Supabase before syncing cached actions.");
+      return;
+    }
+
+    const { data } = await supabase.auth.getSession();
+    const accessToken = data.session?.access_token;
+    if (!accessToken) {
+      pushToast("Sign in required", "amber", "Your offline actions remain cached until your account is connected.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/sync/offline", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ actions: queued }),
+      });
+      const result = (await response.json()) as { acceptedIds?: string[]; error?: string };
+      if (!response.ok || !result.acceptedIds) {
+        throw new Error(result.error || "Offline sync failed.");
+      }
+      const accepted = new Set(result.acceptedIds);
+      setState((prev) => ({
+        ...prev,
+        offlineQueue: prev.offlineQueue.filter((action) => !accepted.has(action.id)),
+        notifications: [
+          {
+            id: makeId("ntf"),
+            title: "Offline Queue Synced",
+            body: `${accepted.size} cached action${accepted.size === 1 ? "" : "s"} accepted by AGRIDEV.`,
+            severity: "emerald",
+            timestamp: "Just now",
+            read: false,
+          },
+          ...prev.notifications,
+        ],
+      }));
+      pushToast("Offline queue synced", "emerald", `${accepted.size} action${accepted.size === 1 ? "" : "s"} uploaded successfully.`);
+    } catch (error) {
+      pushToast("Sync failed", "amber", error instanceof Error ? error.message : "Actions remain safely cached locally.");
+    }
+  }, [pushToast]);
+
   const toggleOfflineMode = useCallback(() => {
     setState((prev) => {
       const nextOffline = !prev.isOfflineMode;
       if (!nextOffline && prev.offlineQueue.length > 0) {
-        const count = prev.offlineQueue.length;
-        window.setTimeout(() => {
-          pushToast(
-            `Synced ${count} queued offline ${count === 1 ? "action" : "actions"}`,
-            "emerald",
-            "localStorage queue flushed to AGRIDEV ledger."
-          );
-        }, 0);
-        return {
-          ...prev,
-          isOfflineMode: false,
-          offlineQueue: [],
-          notifications: [
-            {
-              id: makeId("ntf"),
-              title: "Offline Queue Synced",
-              body: `${count} cached market events synced cleanly after reconnect.`,
-              severity: "emerald",
-              timestamp: "Just now",
-              read: false,
-            },
-            ...prev.notifications,
-          ],
-        };
+        window.setTimeout(() => void flushOfflineQueue(prev.offlineQueue), 0);
+        return { ...prev, isOfflineMode: false };
       }
       window.setTimeout(() => {
         pushToast(
@@ -388,7 +417,7 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
       }, 0);
       return { ...prev, isOfflineMode: nextOffline };
     });
-  }, [pushToast]);
+  }, [flushOfflineQueue, pushToast]);
 
   // Standby telemetry is deliberately local-only. It is allowed only for a
   // signed-in Buyer/Driver who explicitly enabled it, and is never sent to a
@@ -1584,14 +1613,15 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
   }, [state, pushToast]);
 
   const registerAccount = useCallback(
-    (payload: {
+    async (
+    payload: {
       fullName: string;
       role: UserRole;
       contact: string;
       region: string;
       ghanaPostGps: string;
       password: string;
-    }): { ok: boolean; message: string } => {
+    }): Promise<{ ok: boolean; message: string }> => {
       const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver"];
       const safeRole: UserRole = allowedRoles.includes(payload.role)
         ? payload.role
@@ -1604,7 +1634,54 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      const account: RegisteredAccount & { password: string } = {
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const { data, error } = await supabase.auth.signUp({
+          email: contactNorm,
+          password: payload.password,
+          options: { data: { full_name: payload.fullName.trim(), role: safeRole } },
+        });
+        if (error || !data.user) {
+          return { ok: false, message: error?.message || "Could not create the Supabase account." };
+        }
+        const supabaseUser = data.user;
+        const profile = {
+          id: supabaseUser.id,
+          email: contactNorm,
+          full_name: payload.fullName.trim(),
+          role: safeRole.toLowerCase(),
+        };
+        const { error: profileError } = await supabase.from("profiles").upsert(profile);
+        if (profileError) {
+          return { ok: false, message: "Account created, but the AGRIDEV profile could not be saved." };
+        }
+        setState((prev) => ({
+          ...prev,
+          userRole: safeRole,
+          currentUser: {
+            id: supabaseUser.id,
+            fullName: profile.full_name,
+            role: safeRole,
+            contact: contactNorm,
+            region: payload.region.trim() || "Madina Market",
+            ghanaPostGps: payload.ghanaPostGps.trim().toUpperCase() || "GM-045-8921",
+            createdAt: new Date().toISOString(),
+          },
+        }));
+        setActiveSection("dashboard");
+        setAuthModalMode("closed");
+        pushToast(`Welcome, ${profile.full_name}!`, "emerald", `Registered as ${safeRole}.`);
+        return { ok: true, message: "Registered!" };
+      }
+
+      let passwordHash: string;
+      try {
+        passwordHash = await hashPassword(payload.password);
+      } catch {
+        return { ok: false, message: "This browser cannot securely create an account." };
+      }
+
+      const account: RegisteredAccount & { passwordHash: string } = {
         id: makeId("usr"),
         fullName: payload.fullName.trim(),
         role: safeRole,
@@ -1612,14 +1689,14 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
         region: payload.region.trim() || "Madina Market",
         ghanaPostGps: payload.ghanaPostGps.trim().toUpperCase() || "GM-045-8921",
         createdAt: new Date().toISOString(),
-        password: payload.password,
+        passwordHash,
       };
 
       if (typeof window !== "undefined") {
         try {
           const raw = window.localStorage.getItem(ACCOUNTS_KEY);
           const list = raw
-            ? (JSON.parse(raw) as (RegisteredAccount & { password: string })[])
+            ? (JSON.parse(raw) as (RegisteredAccount & { passwordHash?: string; password?: string })[])
             : [];
           const existing = list.find((a) => a.contact === contactNorm);
           if (existing) {
@@ -1666,25 +1743,63 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
   );
 
   const loginAccount = useCallback(
-    (payload: { contact: string; password: string }): {
+    async (payload: { contact: string; password: string }): Promise<{
       ok: boolean;
       message: string;
-    } => {
+    }> => {
       const contactNorm = payload.contact.trim().toLowerCase();
       if (!contactNorm || !payload.password) {
         return { ok: false, message: "Enter your phone/email and password." };
       }
 
-      let found: (RegisteredAccount & { password: string }) | undefined;
+      const supabase = getSupabaseClient();
+      if (supabase) {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: contactNorm,
+          password: payload.password,
+        });
+        if (error || !data.user) {
+          return { ok: false, message: error?.message || "Invalid credentials." };
+        }
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, role")
+          .eq("id", data.user.id)
+          .maybeSingle();
+        const roleMap: Record<string, UserRole> = {
+          farmer: "Farmer",
+          buyer: "Buyer",
+          driver: "Driver",
+          trader: "Trader",
+        };
+        const safeRole = roleMap[profile?.role ?? ""] ?? "Farmer";
+        setState((prev) => ({
+          ...prev,
+          userRole: safeRole,
+          currentUser: {
+            id: data.user.id,
+            fullName: profile?.full_name || data.user.email || "AGRIDEV User",
+            role: safeRole,
+            contact: data.user.email || contactNorm,
+            region: "Madina Market",
+            ghanaPostGps: "GM-045-8921",
+            createdAt: data.user.created_at || new Date().toISOString(),
+          },
+        }));
+        setActiveSection("dashboard");
+        setAuthModalMode("closed");
+        pushToast("Signed in", "blue", `${safeRole} portal active.`);
+        return { ok: true, message: "Signed in!" };
+      }
+
+      let found: (RegisteredAccount & { passwordHash?: string; password?: string }) | undefined;
       if (typeof window !== "undefined") {
         try {
           const raw = window.localStorage.getItem(ACCOUNTS_KEY);
           const list = raw
-            ? (JSON.parse(raw) as (RegisteredAccount & { password: string })[])
+            ? (JSON.parse(raw) as (RegisteredAccount & { passwordHash?: string; password?: string })[])
             : [];
-          found = list.find(
-            (a) => a.contact === contactNorm && a.password === payload.password
-          );
+          found = list.find((a) => a.contact === contactNorm);
         } catch {
           found = undefined;
         }
@@ -1695,6 +1810,39 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
           ok: false,
           message: "No matching account found. Try registering or use a Demo Quick Fill.",
         };
+      }
+
+      let validPassword = false;
+      if (found.passwordHash) {
+        validPassword = await verifyPassword(payload.password, found.passwordHash);
+      } else if (found.password) {
+        // One-time migration for accounts created by the old prototype.
+        validPassword = found.password === payload.password;
+        if (validPassword && typeof window !== "undefined") {
+          try {
+            const raw = window.localStorage.getItem(ACCOUNTS_KEY);
+            const list = raw
+              ? (JSON.parse(raw) as (RegisteredAccount & { passwordHash?: string; password?: string })[])
+              : [];
+            const migratedHash = await hashPassword(payload.password);
+            window.localStorage.setItem(
+              ACCOUNTS_KEY,
+              JSON.stringify(
+                list.map((account) =>
+                  account.id === found?.id
+                    ? { ...account, passwordHash: migratedHash, password: undefined }
+                    : account
+                )
+              )
+            );
+          } catch {
+            // A successful login remains valid even if browser migration fails.
+          }
+        }
+      }
+
+      if (!validPassword) {
+        return { ok: false, message: "No matching account found. Try registering or use a Demo Quick Fill." };
       }
 
       const allowedRoles: UserRole[] = ["Farmer", "Buyer", "Driver"];
@@ -1758,6 +1906,7 @@ export function AgriDevProvider({ children }: { children: ReactNode }) {
   );
 
   const logoutAccount = useCallback(() => {
+    void getSupabaseClient()?.auth.signOut();
     setState((prev) => ({ ...prev, currentUser: null }));
     pushToast("Signed out", "blue", "Switched back to guest preview mode.");
   }, [pushToast]);

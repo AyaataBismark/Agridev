@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   Ban,
@@ -197,7 +197,7 @@ export function BuyerWorkspace() {
 
   const myId = state.currentUser?.id ?? "usr-demo-buyer";
   const myName = state.currentUser?.fullName ?? "Buyer";
-  const blocked = state.blockedUsers ?? [];
+  const blocked = useMemo(() => state.blockedUsers ?? [], [state.blockedUsers]);
 
   // Live farmer-published listings from state.listings (no hardcoded sample products)
   const listings = state.listings.filter(
@@ -807,10 +807,10 @@ export function BuyerWorkspace() {
               return (
                 <div
                   key={item.id}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#E2EAE5] bg-white p-3 shadow-xs transition-all hover:border-[#079B50] hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-[#DDE9E1] bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#079B50] hover:shadow-lg"
                 >
                   {/* Product Image (click opens Product Details) */}
-                  <div className="relative h-36 w-full overflow-hidden rounded-xl bg-slate-100">
+                  <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                     <button
                       type="button"
                       onClick={() => setSelectedProduct(item)}
@@ -820,16 +820,18 @@ export function BuyerWorkspace() {
                       <div
                         role="img"
                         aria-label={item.cropName}
-                        className="h-full w-full bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                         style={{
                           backgroundImage: `url('${getCropPhoto(item.cropKey, item.imageUrl)}')`,
                         }}
                       />
                     </button>
 
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#071B20]/70 to-transparent" />
+
                     {/* Availability Status Badge */}
                     <span
-                      className={`absolute right-2 top-2 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs ${
+                      className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-sm ${
                         snap.isRescueTier
                           ? "bg-rose-600 text-white"
                           : "bg-[#079B50] text-white"
@@ -841,7 +843,7 @@ export function BuyerWorkspace() {
                     </span>
 
                     {/* Grade Badge */}
-                    <span className="absolute bottom-2 left-2 rounded-full bg-[#071B20]/85 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+                    <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#17251E] shadow-sm backdrop-blur-xs">
                       {item.grade}
                     </span>
 
@@ -849,7 +851,7 @@ export function BuyerWorkspace() {
                       type="button"
                       onClick={() => toggleWishlist(item.id)}
                       aria-label={`Save ${item.cropName} to wishlist`}
-                      className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-xs hover:text-rose-500"
+                      className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-sm transition hover:text-rose-500"
                     >
                       <Heart
                         className={`h-3.5 w-3.5 ${
@@ -860,45 +862,60 @@ export function BuyerWorkspace() {
                   </div>
 
                   {/* Product Info */}
-                  <div className="mt-2.5 flex-1 space-y-2">
+                  <div className="flex flex-1 flex-col px-4 pb-4 pt-4">
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedProduct(item)}
                         className="min-w-0 text-left"
                       >
-                        <h4 className="truncate text-sm font-extrabold text-[#17251E] hover:text-[#047A43]">
+                        <h4 className="truncate text-base font-extrabold text-[#17251E] hover:text-[#047A43]">
                           {item.cropName}
                         </h4>
-                        <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-[#718078]">
+                        <p className="mt-1 flex items-center gap-1 truncate text-[11px] font-medium text-[#718078]">
                           <MapPin className="h-3 w-3 shrink-0 text-[#079B50]" />
                           {item.marketLocation}
                         </p>
                       </button>
 
                       <div className="shrink-0 text-right">
-                        <p className="text-sm font-extrabold text-[#047A43]">
-                          GH&#x20B5; {pricePerKg}/kg
+                        <p className="text-base font-extrabold text-[#047A43]">
+                          GH&#x20B5; {Math.round(snap.effectivePriceGhs).toLocaleString()}
                         </p>
-                        <p className="text-[10px] font-semibold text-[#718078]">
-                          {item.weightKg} kg ({item.crateCount} crates)
+                        <p className="text-[10px] font-bold text-[#718078]">
+                          GH&#x20B5; {pricePerKg}/kg
                         </p>
                       </div>
                     </div>
 
-                    {/* Freshness Strip */}
-                    <div className="flex items-center justify-between rounded-xl bg-[#F3F7F5] px-2.5 py-1.5 text-[10px] font-semibold text-[#17251E]">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-[#079B50]" />
-                        Freshness: {freshnessPct}%
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-[#F3F7F5] px-2.5 py-1 text-[10px] font-bold text-[#17251E]">
+                        {item.weightKg} kg available
                       </span>
-                      <span className="text-[#718078]">
-                        {formatHoursLabel(snap.remainingHours)} left
+                      <span className="rounded-full bg-[#F3F7F5] px-2.5 py-1 text-[10px] font-bold text-[#17251E]">
+                        {item.crateCount} crates
                       </span>
                     </div>
 
+                    {/* Freshness Strip */}
+                    <div className="mt-3 rounded-xl border border-[#E2EAE5] bg-white px-3 py-2.5">
+                      <div className="flex items-center justify-between text-[10px] font-bold text-[#17251E]">
+                        <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-[#079B50]" />
+                          Freshness {freshnessPct}%
+                        </span>
+                        <span className="text-[#718078]">{formatHoursLabel(snap.remainingHours)} left</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className={`h-full rounded-full ${snap.isRescueTier ? "bg-rose-500" : "bg-[#16C76A]"}`}
+                          style={{ width: `${Math.max(4, Math.min(100, freshnessPct))}%` }}
+                        />
+                      </div>
+                    </div>
+
                     {/* Farmer Row (Profile Picture + Name + Verified Badge) */}
-                    <div className="flex items-center justify-between gap-2 border-t border-[#E2EAE5] pt-2">
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#E2EAE5] pt-3">
                       <button
                         type="button"
                         onClick={() => setSelectedFarmerName(item.farmerName)}
@@ -918,7 +935,7 @@ export function BuyerWorkspace() {
                             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#079B50]" />
                           </p>
                           <p className="truncate text-[10px] text-[#718078]">
-                            View Farmer Profile
+                            Verified farmer · {item.originRegion}
                           </p>
                         </div>
                       </button>
@@ -952,6 +969,27 @@ export function BuyerWorkspace() {
                         </button>
                       </div>
                     </div>
+
+                    <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProduct(item)}
+                        className="rounded-xl border border-[#BFD8C9] bg-white px-3 py-2.5 text-[11px] font-extrabold text-[#047A43] transition hover:bg-emerald-50"
+                      >
+                        View details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCart(item.id)}
+                        className={`rounded-xl px-3 py-2.5 text-[11px] font-extrabold transition ${
+                          inCart
+                            ? "bg-emerald-100 text-[#047A43]"
+                            : "bg-[#047A43] text-white hover:bg-[#079B50]"
+                        }`}
+                      >
+                        {inCart ? "Added" : "Add to cart"}
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -981,7 +1019,28 @@ export function BuyerWorkspace() {
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <LiveShipmentMap compact />
+            {activeShipment ? (
+              <LiveShipmentMap compact />
+            ) : (
+              <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#BFD8C9] bg-gradient-to-br from-[#F6FBF7] to-white px-6 text-center shadow-xs">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-[#047A43]">
+                  <Truck className="h-6 w-6" />
+                </div>
+                <p className="mt-3 text-sm font-extrabold text-[#17251E]">
+                  No delivery to track yet
+                </p>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#718078]">
+                  Your live route map will appear here once a delivery is assigned to your account.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection("listings")}
+                  className="mt-4 rounded-full bg-[#047A43] px-4 py-2 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-[#079B50]"
+                >
+                  Browse produce
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col justify-between rounded-2xl border border-[#E2EAE5] bg-white p-4 shadow-xs lg:col-span-4">
