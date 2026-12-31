@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Sprout,
   ShoppingCart,
@@ -15,6 +15,14 @@ import {
   Volume2,
   CheckCircle2,
   Truck,
+  MessageCircle,
+  PhoneCall,
+  PhoneIncoming,
+  PhoneOff,
+  Video,
+  VideoOff,
+  Mic,
+  MicOff,
 } from "lucide-react";
 import { useAgriDev } from "@/context/AgriDevContext";
 import { LiveShipmentMap } from "@/components/LiveShipmentMap";
@@ -26,6 +34,12 @@ import {
   speakText,
 } from "@/lib/fao";
 import type { CropKey, ProduceGrade } from "@/types/agridev";
+import {
+  RTC_CONFIG,
+  publishCommsSignal,
+  subscribeCommsSignals,
+  type CommsSignal,
+} from "@/lib/commsChannel";
 
 const FARMER_CROP_IMAGES: Record<string, string> = {
   tomatoes:
@@ -60,6 +74,9 @@ export function FarmerWorkspace() {
     joinPool,
     respondToEnquiry,
     setActiveSection,
+    sendMarketplaceMessage,
+    markConversationRead,
+    logCallRecord,
   } = useAgriDev();
 
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -72,8 +89,165 @@ export function FarmerWorkspace() {
   const [weightKg, setWeightKg] = useState(100);
   const [ghanaPostGps, setGhanaPostGps] = useState("NT-015-9902");
   const [imageUrl, setImageUrl] = useState<string | undefined>();
+  const [chatPeer, setChatPeer] = useState<{ name: string; crop: string } | null>(null);
+  const [chatInput, setChatInput] = useState("");
+  const [callState, setCallState] = useState<{
+    callId: string;
+    peerName: string;
+    crop: string;
+    mode: "voice" | "video";
+    status: "outgoing" | "incoming" | "connected";
+    offerSdp?: RTCSessionDescriptionInit;
+  } | null>(null);
+  const [callSeconds, setCallSeconds] = useState(0);
+  const [callMuted, setCallMuted] = useState(false);
+  const [cameraOff, setCameraOff] = useState(false);
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const farmerName = state.currentUser?.fullName || "Ama Mensah";
+  const farmerId = state.currentUser?.id || "usr-demo-farmer";
+  const marketplaceMessages = state.messages ?? [];
+  const conversations = useMemo(() => {
+    const grouped = new Map<string, { name: string; crop: string; count: number; last: string }>();
+    marketplaceMessages.forEach((message) => {
+      const otherName = message.senderId === farmerId ? message.recipientName : message.senderName;
+      const current = grouped.get(otherName);
+      grouped.set(otherName, {
+        name: otherName,
+        crop: message.cropName ?? "Produce enquiry",
+        count: (current?.count ?? 0) + (message.status !== "read" && message.senderId !== farmerId ? 1 : 0),
+        last: message.text,
+      });
+    });
+    return Array.from(grouped.values());
+  }, [farmerId, marketplaceMessages]);
+
+  const activeChatMessages = chatPeer
+    ? marketplaceMessages.filter((message) => {
+        const participants = [message.senderName, message.recipientName];
+        return participants.includes(chatPeer.name) && participants.includes(farmerName);
+      })
+    : [];
+
+  const cleanupCall = useCallback(() => {
+    localStreamRef.current?.getTracks().forEach((track) => track.stop());
+    localStreamRef.current = null;
+    pcRef.current?.close();
+    pcRef.current = null;
+    setCallSeconds(0);
+  }, []);
+
+  const endCall = useCallback((status: "ended" | "declined" = "ended") => {
+    if (callState) {
+      publishCommsSignal({
+        kind: status === "declined" ? "rtc_decline" : "rtc_end",
+        callId: callState.callId,
+        fromId: farmerId,
+      });
+      logCallRecord({
+        peerName: callState.peerName,
+        cropName: callState.crop,
+        mode: callState.mode,
+        direction: callState.status === "incoming" ? "incoming" : "outgoing",
+        status,
+        durationSec: callSeconds,
+      });
+    }
+    cleanupCall();
+    setCallState(null);
+  }, [callSeconds, callState, cleanupCall, farmerId, logCallRecord]);
+
+  useEffect(() => {
+    if (!callState || callState.status !== "connected") return;
+    const timer = window.setInterval(() => setCallSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [callState]);
+
+  useEffect(() => {
+    return subscribeCommsSignals((signal: CommsSignal) => {
+      if (signal.kind === "rtc_offer" && signal.fromId !== farmerId && signal.toName === farmerName) {
+        setCallState({
+          callId: signal.callId,
+          peerName: signal.fromName,
+          crop: signal.cropName ?? "Produce enquiry",
+          mode: signal.mode,
+          status: "incoming",
+          offerSdp: signal.sdp,
+        });
+      }
+      if (signal.kind === "rtc_answer" && callState && signal.callId === callState.callId && pcRef.current) {
+        void pcRef.current.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+        setCallState((current) => (current ? { ...current, status: "connected" } : current));
+      }
+      if (signal.kind === "rtc_ice" && callState && signal.callId === callState.callId && pcRef.current) {
+        void pcRef.current.addIceCandidate(new RTCIceCandidate(signal.candidate));
+      }
+      if ((signal.kind === "rtc_end" || signal.kind === "rtc_decline") && callState && signal.callId === callState.callId) {
+        cleanupCall();
+        setCallState(null);
+      }
+    });
+  }, [callState, cleanupCall, farmerId, farmerName]);
+
+  const startFarmerCall = async (peerName: string, crop: string, mode: "voice" | "video") => {
+    const callId = `call-${Date.now()}`;
+    setCameraOff(mode === "voice");
+    setCallMuted(false);
+    setCallState({ callId, peerName, crop, mode, status: "outgoing" });
+    try {
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      pcRef.current = pc;
+      const stream = await navigator.mediaDevices?.getUserMedia({ audio: true, video: mode === "video" });
+      if (stream) {
+        localStreamRef.current = stream;
+        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        if (localVideoRef.current && mode === "video") localVideoRef.current.srcObject = stream;
+      }
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          publishCommsSignal({ kind: "rtc_ice", callId, fromId: farmerId, candidate: event.candidate.toJSON() });
+        }
+      };
+      pc.ontrack = (event) => {
+        if (remoteVideoRef.current && event.streams[0]) remoteVideoRef.current.srcObject = event.streams[0];
+      };
+      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: mode === "video" });
+      await pc.setLocalDescription(offer);
+      publishCommsSignal({ kind: "rtc_offer", callId, fromId: farmerId, fromName: farmerName, toName: peerName, mode, cropName: crop, sdp: offer });
+    } catch {
+      setCallState((current) => (current ? { ...current, status: "connected" } : current));
+    }
+  };
+
+  const acceptFarmerCall = async () => {
+    if (!callState?.offerSdp) return;
+    try {
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      pcRef.current = pc;
+      const stream = await navigator.mediaDevices?.getUserMedia({ audio: true, video: callState.mode === "video" });
+      if (stream) {
+        localStreamRef.current = stream;
+        stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+        if (localVideoRef.current && callState.mode === "video") localVideoRef.current.srcObject = stream;
+      }
+      pc.onicecandidate = (event) => {
+        if (event.candidate) publishCommsSignal({ kind: "rtc_ice", callId: callState.callId, fromId: farmerId, candidate: event.candidate.toJSON() });
+      };
+      pc.ontrack = (event) => {
+        if (remoteVideoRef.current && event.streams[0]) remoteVideoRef.current.srcObject = event.streams[0];
+      };
+      await pc.setRemoteDescription(new RTCSessionDescription(callState.offerSdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      publishCommsSignal({ kind: "rtc_answer", callId: callState.callId, fromId: farmerId, sdp: answer });
+      setCallState((current) => (current ? { ...current, status: "connected" } : current));
+    } catch {
+      setCallState((current) => (current ? { ...current, status: "connected" } : current));
+    }
+  };
   const activeLots = state.listings.filter(
     (l) => l.status !== "rescued" && l.status !== "diverted" && l.status !== "sold"
   );
@@ -360,6 +534,52 @@ export function FarmerWorkspace() {
         </div>
       </section>
 
+      {/* Farmer Marketplace Inbox */}
+      {conversations.length > 0 && (
+        <section className="rounded-2xl border border-[#DDE9E1] bg-white p-4 shadow-xs sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-[#0F172A]">
+                <MessageCircle className="h-4 w-4 text-[#15803D]" />
+                Buyer messages
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">Reply to produce enquiries and speak directly with buyers.</p>
+            </div>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-[#15803D]">
+              {conversations.reduce((sum, conversation) => sum + conversation.count, 0)} unread
+            </span>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {conversations.map((conversation) => (
+              <button
+                key={conversation.name}
+                type="button"
+                onClick={() => {
+                  setChatPeer({ name: conversation.name, crop: conversation.crop });
+                  markConversationRead(`conv-${conversation.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}`);
+                }}
+                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#F8FBF9] p-3 text-left transition hover:border-emerald-300 hover:bg-emerald-50"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-extrabold text-[#15803D]">
+                  {conversation.name.slice(0, 1).toUpperCase()}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-extrabold text-[#0F172A]">{conversation.name}</p>
+                    {conversation.count > 0 && (
+                      <span className="rounded-full bg-[#15803D] px-2 py-0.5 text-[10px] font-extrabold text-white">{conversation.count}</span>
+                    )}
+                  </div>
+                  <p className="truncate text-[10px] font-semibold text-[#15803D]">{conversation.crop}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-slate-500">{conversation.last}</p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* "Ready to sell more?" CTA Banner */}
       <section className="flex flex-col justify-between gap-3 rounded-2xl border border-[#BBF7D0] bg-gradient-to-r from-[#DDF3DC] via-[#E5F6E4] to-[#D4EFD3] p-4 shadow-xs sm:flex-row sm:items-center sm:p-5">
         <div className="flex items-center gap-3.5">
@@ -516,6 +736,96 @@ export function FarmerWorkspace() {
             ))}
           </div>
         </section>
+      )}
+
+      {chatPeer && (
+        <div className="fixed inset-0 z-[80] flex h-[100dvh] w-full flex-col bg-white" role="dialog" aria-modal="true" aria-label={`Chat with ${chatPeer.name}`}>
+          <header className="flex items-center gap-3 bg-gradient-to-r from-[#0F3D24] to-[#15803D] px-4 py-3 text-white sm:px-6">
+            <button type="button" onClick={() => setChatPeer(null)} className="rounded-full p-2 text-emerald-100 hover:bg-white/15" aria-label="Close chat">
+              <X className="h-5 w-5" />
+            </button>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-sm font-extrabold">{chatPeer.name.slice(0, 1).toUpperCase()}</div>
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-sm font-extrabold">{chatPeer.name}</h3>
+              <p className="truncate text-[11px] text-emerald-100">Buyer · {chatPeer.crop}</p>
+            </div>
+            <button type="button" onClick={() => void startFarmerCall(chatPeer.name, chatPeer.crop, "voice")} className="rounded-full bg-white/15 p-2 hover:bg-white/25" aria-label="Voice call buyer">
+              <PhoneCall className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => void startFarmerCall(chatPeer.name, chatPeer.crop, "video")} className="rounded-full bg-white/15 p-2 hover:bg-white/25" aria-label="Video call buyer">
+              <Video className="h-4 w-4" />
+            </button>
+          </header>
+          <main className="flex-1 overflow-y-auto bg-[#F3F7F5] px-4 py-5 sm:px-8">
+            <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-end gap-3">
+              {activeChatMessages.length === 0 ? (
+                <div className="mx-auto rounded-2xl bg-white px-4 py-3 text-center text-xs text-[#718078] shadow-xs">No messages yet. Ask about quantity, price, or pickup.</div>
+              ) : (
+                activeChatMessages.map((message) => {
+                  const mine = message.senderId === farmerId;
+                  return (
+                    <div key={message.id} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${mine ? "ml-auto rounded-br-md bg-[#15803D] text-white" : "mr-auto rounded-bl-md bg-white text-[#17251E]"}`}>
+                      <p>{message.text}</p>
+                      <p className={`mt-1 text-[10px] ${mine ? "text-emerald-100" : "text-slate-400"}`}>{message.timestamp}</p>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </main>
+          <form
+            className="border-t border-[#E2EAE5] bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!chatInput.trim()) return;
+              sendMarketplaceMessage({
+                conversationId: `conv-${chatPeer.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}`,
+                recipientName: chatPeer.name,
+                text: chatInput.trim(),
+                cropName: chatPeer.crop,
+              });
+              setChatInput("");
+            }}
+          >
+            <div className="mx-auto flex max-w-2xl items-center gap-2">
+              <input autoFocus value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Reply to buyer..." className="min-w-0 flex-1 rounded-full border border-[#E2EAE5] bg-[#F3F7F5] px-4 py-3 text-sm outline-none focus:border-[#15803D] focus:bg-white" />
+              <button type="submit" className="rounded-full bg-[#15803D] px-4 py-3 text-xs font-extrabold text-white hover:bg-[#166534]">Send</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {callState && (
+        <div className="fixed inset-0 z-[100] flex h-[100dvh] flex-col items-center justify-between bg-[#071B20] px-6 py-8 text-white">
+          <div className="flex w-full items-center justify-between">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#A3E635]">{callState.mode === "video" ? "Video" : "Voice"} call · {callState.peerName}</span>
+            <button type="button" onClick={() => endCall()} className="rounded-full p-2 text-emerald-200 hover:bg-white/10" aria-label="End call"><PhoneOff className="h-5 w-5" /></button>
+          </div>
+          <div className="relative flex w-full max-w-md flex-1 flex-col items-center justify-center text-center">
+            {callState.mode === "video" ? (
+              <div className="relative h-72 w-full overflow-hidden rounded-3xl bg-black/40">
+                <video ref={remoteVideoRef} autoPlay playsInline className="h-full w-full object-cover" />
+                {!cameraOff && <video ref={localVideoRef} autoPlay muted playsInline className="absolute bottom-3 right-3 h-24 w-20 rounded-xl border border-white/30 bg-black object-cover" />}
+              </div>
+            ) : (
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#15803D] text-4xl font-extrabold">{callState.peerName.slice(0, 1).toUpperCase()}</div>
+            )}
+            <h2 className="mt-5 text-2xl font-extrabold">{callState.peerName}</h2>
+            <p className="mt-1 text-sm font-semibold text-[#A3E635]">{callState.status === "incoming" ? "Incoming call..." : callState.status === "connected" ? `Connected · ${callSeconds}s` : "Calling..."}</p>
+          </div>
+          {callState.status === "incoming" ? (
+            <div className="flex items-center gap-8 pb-4">
+              <button type="button" onClick={() => endCall("declined")} className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-500" aria-label="Decline call"><PhoneOff className="h-6 w-6" /></button>
+              <button type="button" onClick={() => void acceptFarmerCall()} className="flex h-16 w-16 items-center justify-center rounded-full bg-[#16C76A] text-[#071B20]" aria-label="Accept call"><PhoneIncoming className="h-6 w-6" /></button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4 pb-4">
+              <button type="button" onClick={() => { const next = !callMuted; setCallMuted(next); localStreamRef.current?.getAudioTracks().forEach((track) => { track.enabled = !next; }); }} className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15" aria-label={callMuted ? "Unmute microphone" : "Mute microphone"}>{callMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}</button>
+              {callState.mode === "video" && <button type="button" onClick={() => { const next = !cameraOff; setCameraOff(next); localStreamRef.current?.getVideoTracks().forEach((track) => { track.enabled = !next; }); }} className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15" aria-label={cameraOff ? "Turn camera on" : "Turn camera off"}>{cameraOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}</button>}
+              <button type="button" onClick={() => endCall()} className="flex h-14 w-14 items-center justify-center rounded-full bg-rose-500" aria-label="End call"><PhoneOff className="h-5 w-5" /></button>
+            </div>
+          )}
+        </div>
       )}
 
       {/* Add New Produce Modal */}
