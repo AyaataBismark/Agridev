@@ -33,7 +33,7 @@ export function DashboardView() {
           <span className="text-slate-300">|</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
             <Database className="h-3 w-3 text-[#1D56D8]" />
-            {supabaseReady ? "Supabase Connected" : "Local Zero-Cost Mode"}
+            {supabaseReady ? "Supabase Configured" : "Local Zero-Cost Mode"}
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
             <Radio className="h-3 w-3 text-emerald-600" />
