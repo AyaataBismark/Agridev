@@ -109,7 +109,7 @@ export function FarmerWorkspace() {
 
   const farmerName = state.currentUser?.fullName || "Ama Mensah";
   const farmerId = state.currentUser?.id || "usr-demo-farmer";
-  const marketplaceMessages = state.messages ?? [];
+  const marketplaceMessages = useMemo(() => state.messages ?? [], [state.messages]);
   const conversations = useMemo(() => {
     const grouped = new Map<string, { name: string; crop: string; count: number; last: string }>();
     marketplaceMessages.forEach((message) => {

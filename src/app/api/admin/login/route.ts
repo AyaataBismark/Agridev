@@ -51,7 +51,9 @@ export async function POST(request: Request) {
 
   // Path A: Supabase Auth + trusted server-side profiles.role === 'admin'
   const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const sbAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const sbAnon =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const adminClient = getSupabaseAdminClient();
 
   if (sbUrl && sbAnon && adminClient) {

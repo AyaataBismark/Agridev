@@ -40,11 +40,12 @@ const localAuditRing: AuditLogRecord[] = [];
 
 /**
  * Strictly server-only Supabase admin client.
- * Uses SUPABASE_SERVICE_ROLE_KEY (never NEXT_PUBLIC_!).
+ * Uses the server-only Supabase secret key (never NEXT_PUBLIC_!).
  */
 export function getSupabaseAdminClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return null;
   return createClient(url, serviceKey, {
     auth: {
@@ -57,7 +58,9 @@ export function getSupabaseAdminClient(): SupabaseClient | null {
 
 function getSupabaseAnonServerClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return null;
   return createClient(url, anonKey, {
     auth: {
